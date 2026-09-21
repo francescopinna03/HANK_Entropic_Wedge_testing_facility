@@ -117,8 +117,7 @@ def confusion(residuals, Qs, Q_tot):
     return S, P
 
 
-def resolving(P, alpha=0.05): #resolution at level alpha iff argmin_b P[l,:] = l and P[l,l] <= alpha
-    for every injection l (injection l targets block l by construction).
+def resolving(P, alpha=0.05): #resolution at level alpha iff argmin_b P[l,:] = l and P[l,l] <= alpha for every injection l (injection l targets block l by construction).
     ok = True
     for l in range(P.shape[0]):
         if np.argmin(P[l]) != l or P[l, l] > alpha:
