@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figs/}{../figs/}}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\renewcommand{\theequation}{N.\arabic{equation}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\DEP}{\mathrm{DEP}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{\large\bfseries Appendice numerica: un ambiente one-asset minimale per la diagnostica entropica\\[2pt]
+\normalsize\mdseries pinning del prior, null analitico, capacit\`a e risoluzione della famiglia annidata\\[4pt]
+\normalsize\itshape materiale di accompagnamento all'integrazione tecnica (equazioni I.1--I.15) della nota\\ \emph{Diagnostica entropica delle dinamiche distributive nei modelli HANK}}
+\author{\normalsize Francesco Pinna}
+\date{\normalsize 11 giugno 2026}
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabella}
+\renewcommand{\abstractname}{Sommario}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Questo documento esercita su un ambiente one-asset minimale, risolto in modo esatto e senza alcuna componente stimata, l'intera pipeline (I.15) dell'integrazione tecnica: dizionario di tilt regionali (I.6), prior idiosincratico fissato dal pinning (I.10), decomposizione esatta del costo (I.11), legge weighted-$\chi^2$ del null direzionale (I.13) con p-value calcolati per quadratura di Imhof, capacit\`a e direzioni massimamente confondenti (Definizione 10.1), matrice di confusione pre-dati e risoluzione diagnostica (Definizione 10.2), controlli C1--C3 nella forma analitica. Tutte le identit\`a teoriche risultano verificate ai limiti della precisione di macchina. L'esercizio restituisce per\`o alla teoria quattro risultati sostanziali, che il documento argomenta e quantifica: il confronto fra layer aggregato e idiosincratico richiede una taglia effettiva del panel $\Neff$ che la convenzione per capita del Lemma 9.1 lascia indeterminata; i p-value marginali della (I.13) saturano congiuntamente su segnali forti e il rimedio pairwise dell'Osservazione 10.6 \`e sistematicamente distorto verso i blocchi ad alta capacit\`a; la statistica di attribuzione corretta \`e la frazione di capacit\`a utilizzata $u_k=s_k/\lambda_{\max}^{(k)}$, che emenda la Definizione 10.2; la risoluzione della famiglia annidata non \`e monotona nel raffinamento ed \`e strettamente crescente nell'insieme dei momenti vincolati, sicch\'e la risoluzione \`e una propriet\`a congiunta della coppia dizionario--momenti e non del solo dizionario.
+\end{abstract}
+
+\section{Oggetto e sintesi dei risultati}
+La funzione di questo esercizio non \`e dimostrare nulla --- le dimostrazioni stanno nell'integrazione --- ma stabilire che ogni oggetto della pipeline \`e calcolabile, che le identit\`a esatte tengono numericamente, e soprattutto sottoporre a stress le parti del disegno che la teoria lascia sottodeterminate: la scala relativa dei prior fra layer, il comportamento dei p-value in regime di segnale forte, la regola di attribuzione, la semantica della risoluzione. Su un modello deliberatamente minimale ciascuno di questi punti pu\`o essere isolato senza ambiguit\`a, perch\'e gli esperimenti di iniezione sono controllati: la verit\`a \`e nota per costruzione.
+
+Quattro risultati retroagiscono sulla teoria e sono discussi rispettivamente nelle Sezioni \ref{sec:neff}, \ref{sec:confusione} (due) e \ref{sec:risoluzione}. Primo: con la pura convenzione per capita della (I.10) il layer idiosincratico \`e informazionalmente quasi gratuito --- la capacit\`a del blocco aggregato collassa a $0{,}002$ --- e ogni residuo viene attribuito al churn; il pinning va completato con una taglia effettiva $\Neff$ del panel, statistica del disegno empirico e non iperparametro libero. Secondo: i p-value marginali della (I.13) saturano sotto $10^{-12}$ su pi\`u blocchi simultaneamente per segnali forti, confermando la diagnosi dell'Osservazione 10.6; ma il rimedio ivi proposto --- i contrasti a coppie --- risulta distorto verso i blocchi ad alta capacit\`a, e sbaglia l'attribuzione anche su residui perfettamente lineari, dunque per confondimento strutturale e non per errore di linearizzazione. Terzo: la statistica che attribuisce correttamente in tutti i casi in cui il pairwise fallisce \`e la frazione di capacit\`a utilizzata $u_k=s_k/\lambda_{\max}^{(k)}$, un corollario immediato della Definizione 10.1 che propongo di promuovere a regola di attribuzione nella Definizione 10.2, riservando ai p-value il solo giudizio di significativit\`a. Quarto: la risoluzione della famiglia annidata $K\in\{1,2,4,8\}$ non \`e monotona --- sui soli momenti aggregati $K=1$ fallisce, $K=2$ risolve, $K=4$ \`e al limite, $K=8$ fallisce --- e l'aggiunta di dodici momenti distributivi del bottom-50\% per ricchezza sposta la partizione risolvente da $K=2$ a $K=4$ sbloccando anche $K=1$: la risoluzione \`e una propriet\`a congiunta di dizionario e momenti, e la Definizione 10.2 va indicizzata a entrambi.
+
+\section{Ambiente, dizionario e convenzioni}\label{sec:ambiente}
+Il modello \`e il blocco consumo--risparmio di un'economia alla Aiyagari in equilibrio parziale, a tempo discreto trimestrale. Le famiglie hanno utilit\`a CRRA con avversione $\gamma=2$ e fattore di sconto $\beta=0{,}97$; il reddito da lavoro segue una catena a due stati $y\in\{0{,}70;\,1{,}30\}$ con matrice baseline simmetrica di persistenza $0{,}925$; il tasso reale \`e $r=0{,}01$; il vincolo \`e $a\ge0$ su una griglia di $120$ punti a spaziatura potenza $2{,}5$ su $[0,60]$. La politica \`e risolta con endogenous grid method e la misura evolve con i pesi a lotteria di Young; lo stazionario presenta consumo aggregato $C=1{,}0151$, ricchezza aggregata $A=1{,}5082$ e una massa al vincolo pari a $0{,}1913$. L'orizzonte di troncamento \`e $T=40$ trimestri; il vettore base dei momenti raccoglie $H=24$ deviazioni percentuali del consumo aggregato, $m_t=100\,\dd C_t/C_{ss}$ per $t=0,\dots,23$.
+
+Il dizionario \`e l'istanza pi\`u semplice della (I.6): il tilt agisce moltiplicativamente sulle probabilit\`a di transizione del reddito fuori diagonale, $\Pi_{zz'}\mapsto(1+\delta_k(t))\,\Pi_{zz'}$ per $z'\neq z$ con rinormalizzazione della diagonale, uniformemente per gli agenti la cui posizione patrimoniale di \emph{fine periodo} $a_{t+1}$ cade nella regione $A_k$. La scelta del timing --- membership su $a_{t+1}$ anzich\'e su $a_t$ --- \`e la convenzione coerente con il pinning: il flusso $\bar q_{A_k}$ della (I.9) conta le transizioni originate dalla regione, e nella discretizzazione di un modello a tempo discreto la transizione del periodo $t$ \`e originata dallo stato $(a_{t+1},z_t)$ scelto a $t$; la convenzione \`e documentata nel codice ed \`e l'unica per cui la decomposizione (I.11) coincide con la somma di Riemann della densit\`a (I.7). Le regioni sono ottili di ricchezza per massa della misura di fine periodo, con masse $(0{,}191;\,0{,}065;\,0{,}135;\,0{,}116;\,0{,}147;\,0{,}098;\,0{,}149;\,0{,}099)$ --- il primo ottile assorbe l'atomo al vincolo --- e la famiglia annidata $K\in\{1,2,4,8\}$ \`e ottenuta per aggregazione esatta: le colonne del Jacobiano al livello $K$ sono somme delle colonne ottili e i flussi $\bar q$ si sommano, identit\`a verificata numericamente con scarto relativo $2{,}2\times10^{-8}$, imputabile alla sola differenziazione numerica.
+
+Il Jacobiano \`e costruito per perturbazioni dirette anticipate --- le colonne fake news --- con un'iniezione di ampiezza $10^{-5}$ sul tasso e $10^{-4}$ sui tilt a ciascuna data $s=0,\dots,T-1$, risolvendo per ogni colonna il sentiero non lineare di perfect foresight; l'ordinamento delle colonne \`e $[\,r\,|\,\delta_{A_1}\,|\,\cdots\,|\,\delta_{A_K}]$, per $n=T(1+K)$ input. Gli esperimenti di iniezione, anch'essi non lineari, sono un taglio anticipato del tasso $\dd r_t=-0{,}005\cdot0{,}8^{\,t}$ e, per ciascun blocco, un tilt $\delta_k(t)=0{,}15\cdot0{,}85^{\,t}$: ampiezze scelte perch\'e producano deviazioni del consumo di ordine comparabile fra layer. La Tabella~\ref{tab:calibrazione} riassume.
+
+\begin{table}[t]
+\centering\small
+\caption{Calibrazione dell'ambiente e della pipeline.}
+\label{tab:calibrazione}
+\begin{tabular}{llll}
+\toprule
+\multicolumn{2}{l}{\emph{Modello}} & \multicolumn{2}{l}{\emph{Pipeline entropica}}\\
+\midrule
+sconto $\beta$ & $0{,}97$ & momenti base & $H=24$, $100\,\dd C_t/C_{ss}$\\
+avversione $\gamma$ & $2$ & momenti aumentati & $+\,12$, $100\,\dd C^{b}_t/C^{b}_{ss}$ (bottom-50\%)\\
+tasso reale $r$ & $0{,}01$ & deviazione shock tasso $\sigma_r$ & $25$ pb trimestrali\\
+reddito $y$ & $\{0{,}70;\,1{,}30\}$ & taglia effettiva panel $\Neff$ & $8000$\\
+persistenza $\Pi_{zz}$ & $0{,}925$ & peso $\rho$ (fit medio $0{,}95$ a $K{=}4$) & $128{,}0$ / $179{,}4$ (aum.)\\
+griglia attivi & $120$ punti, $[0,60]$ & orizzonte input $T$ & $40$\\
+massa al vincolo & $0{,}1913$ & iniezioni & $\dd r_t=-0{,}005\cdot0{,}8^t$;\ \ $\delta_k(t)=0{,}15\cdot0{,}85^t$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pinning, taglia effettiva del panel e capacit\`a}\label{sec:neff}
+Il pinning della (I.10) \`e implementato alla lettera: $\Omega_k^{-1}=\Delta t\cdot\Neff\cdot\diag\bigl(\bar q_{A_k}\bigr)$ con $\Delta t=1$, dove $\bar q_{A_k}\approx0{,}019$ transizioni per capita per trimestre a livello di quartile --- valore quasi uniforme fra le regioni, com'\`e naturale quando le regioni sono costruite a massa quasi uguale e il churn baseline non dipende dalla ricchezza. Il blocco aggregato ha prior letterale $\Omega_{\mathrm{agg}}=\sigma_r^2 I_T$ con $\sigma_r=25$ punti base.
+
+Il primo risultato sostanziale \`e che la versione puramente per capita, $\Neff=1$, rende il layer idiosincratico informazionalmente quasi gratuito. La diagnosi \`e gi\`a pre-dati, nelle capacit\`a della Definizione 10.1: a $K=4$ e $\Neff=1$ la capacit\`a del blocco aggregato \`e $\lambda_{\max}^{(\mathrm{agg})}=0{,}002$ contro $0{,}886$ del primo quartile, sicch\'e qualunque residuo --- incluso quello generato da un puro shock di tasso --- viene assorbito dai tilt, che a quel prezzo replicano qualsiasi cosa. Il punto non \`e un difetto del Lemma 9.1, la cui convenzione per capita \`e l'unica ben definita nel limite a continuo, ma una sua incompletezza ai fini del confronto fra layer: il costo entropico di uno shock aggregato \`e il costo di \emph{un} sentiero, mentre il costo di una deformazione del rischio idiosincratico cresce linearmente nel numero di unit\`a la cui legge viene deformata --- la regola della catena sotto indipendenza condizionale, gi\`a richiamata nella dimostrazione del Lemma 9.1. La scala pertinente \`e dunque la taglia effettiva $\Neff$ della popolazione di cui i momenti vincolati portano informazione: per momenti distributivi di fonte campionaria, l'ordine di grandezza del panel che li identifica. Il valore headline $\Neff=8000$ \`e l'ordine di un panel famiglie tipo SHIW o PSID; il valore di pareggio, al quale la capacit\`a aggregata eguaglia la massima capacit\`a idiosincratica, \`e $\Neff\approx7000$. La Tabella~\ref{tab:capacita} mostra l'intera transizione: al crescere di $\Neff$ la capacit\`a migra dal layer idiosincratico a quello aggregato, con i quartili centrali --- i meno esposti ai momenti aggregati --- che collassano per primi.
+
+La proposta formale \`e di emendare la (I.10) in
+\begin{equation}\label{eq:pinningN}
+\Omega_k^{-1}\;=\;\Neff\cdot\Delta t\cdot\diag\bigl(\bar q_{A_k}(0),\dots,\bar q_{A_k}(H)\bigr),
+\end{equation}
+con $\Neff$ dichiarato accanto ad $\alpha$ e $\rho$ fra le scelte del disegno diagnostico, e con la sua interpretazione fissata una volta per tutte: non un grado di libert\`a da calibrare a posteriori, ma la statistica del disegno empirico che converte la densit\`a per capita nel costo della popolazione osservata. Ogni risultato di questo documento riporta il proprio $\Neff$.
+
+\begin{table}[t]
+\centering\small
+\caption{Capacit\`a diagnostica $\lambda_{\max}^{(k)}$ per blocco (Definizione 10.1) al variare della taglia effettiva del panel, dizionario a quartili, $\rho$ ricalibrato a ciascun $\Neff$ per fit medio $0{,}95$. A $\Neff=1$ il layer idiosincratico domina e il blocco aggregato \`e inerte; il pareggio \`e a $\Neff\approx7000$.}
+\label{tab:capacita}
+\begin{tabular}{lrrrrrr}
+\toprule
+$\Neff$ & $\rho$ & agg & $A_1$ & $A_2$ & $A_3$ & $A_4$\\
+\midrule
+$1$ & $0{,}15$ & $0{,}002$ & $0{,}886$ & $0{,}244$ & $0{,}206$ & $0{,}625$\\
+$10^2$ & $13{,}2$ & $0{,}143$ & $0{,}848$ & $0{,}211$ & $0{,}182$ & $0{,}579$\\
+$10^3$ & $60{,}0$ & $0{,}626$ & $0{,}633$ & $0{,}096$ & $0{,}106$ & $0{,}424$\\
+$8\times10^3$ & $128{,}0$ & $0{,}931$ & $0{,}443$ & $0{,}022$ & $0{,}069$ & $0{,}277$\\
+$10^5$ & $275{,}0$ & $0{,}994$ & $0{,}117$ & $0{,}003$ & $0{,}018$ & $0{,}072$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{La pipeline su iniezioni controllate}\label{sec:pipeline}
+Fissati $\Neff=8000$ e $\rho=128$ --- quest'ultimo calibrato una sola volta perch\'e il fit medio sulle cinque iniezioni a $K=4$ sia $0{,}95$, e poi tenuto fisso su tutta la famiglia annidata --- la pipeline (I.15) gira interamente in forma chiusa: $M$ dalla (34), quote esatte dalla (I.11), p-value dalla (I.13) per quadratura di Imhof, capacit\`a e direzioni confondenti per autodecomposizione generalizzata. La matrice $Q_{\mathrm{tot}}=M'\Omega^{-1}M$ \`e definita positiva (autovalore minimo $2{,}0$) e il Jacobiano ha rango pieno di riga, sicch\'e il caso degenere discusso dopo la (I.12) non si attiva.
+
+La Figura~\ref{fig:fakenews}(a) mostra le colonne fake news a impulso in $t=0$: la risposta al tasso \`e la consueta gobba intertemporale; i tilt dei due quartili inferiori muovono il consumo aggregato con segno e profilo nettamente distinti da quelli dei quartili superiori, il cui effetto \`e dominato dal risparmio precauzionale; e gi\`a a occhio i profili di $A_3$ e $A_4$ appaiono quasi proporzionali --- l'anticipazione visiva di un confondimento che le capacit\`a quantificheranno. Il pannello (b) anticipa invece il risultato della Sezione~\ref{sec:risoluzione}: il residuo non lineare di un tilt \emph{uniforme} su tutta la popolazione \`e quasi collineare, a meno del segno, con quello di uno shock di tasso ($\lvert\cos\angle\rvert=0{,}858$ in metrica euclidea sui momenti aggregati), perch\'e un aumento generalizzato del churn agisce sul consumo aggregato attraverso il canale precauzionale come un movimento del tasso agisce attraverso quello intertemporale.
+
+Tre iniezioni a $K=4$ illustrano i regimi della diagnostica. L'iniezione sul primo quartile produce $I^{\mathrm{SSJ}}=2{,}118$, $\DEP=0{,}152$, fit $0{,}974$: segnale forte e ben rilevabile. Le quote sono $(0{,}329;\,0{,}410;\,0{,}008;\,0{,}054;\,0{,}199)$ nell'ordine $(\mathrm{agg},A_1,\dots,A_4)$: il blocco vero domina ma un terzo del costo si scarica sul blocco aggregato e un quinto su $A_4$ --- coerentemente con la geometria pre-dati, che assegna $\cos_{Q_{\mathrm{tot}}}(v_1,v_4)=0{,}904$ --- e l'allerta dell'Osservazione 10.5 si attiva, $\cos_{Q_{\mathrm{tot}}}(\hat r,v_1)=0{,}932$: il residuo giace quasi lungo la direzione massimamente confondente del blocco attribuito, il che qui \`e innocuo perch\'e l'attribuzione \`e corretta, ma segnala che la quota puntuale va letta con il suo intervallo di confondimento. L'iniezione aggregata d\`a $I^{\mathrm{SSJ}}=2{,}086$, $\DEP=0{,}154$ e quote $(0{,}891;\,0{,}080;\,0{,}014;\,0{,}009;\,0{,}006)$: attribuzione netta. L'iniezione sul secondo quartile \`e il regime di segnale debole: $I^{\mathrm{SSJ}}=0{,}016$, $\DEP=0{,}465$ --- statisticamente quasi indistinguibile dal baseline --- eppure, come si vedr\`a, la statistica di utilizzo attribuisce correttamente anche qui, dove i contrasti a coppie falliscono.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{F1_fakenews.pdf}
+\caption{(a) Colonne fake news del Jacobiano a $K=4$, impulso unitario in $t=0$, risposte del consumo aggregato normalizzate al massimo assoluto: tasso (tratteggio) e tilt dei quattro quartili. I profili di $\delta_{A_3}$ e $\delta_{A_4}$ sono quasi proporzionali. (b) Residui non lineari dell'iniezione di tasso e del tilt uniforme ($K=1$), normalizzati e sovrapposti a meno del segno: la quasi-collinearit\`a ($\lvert\cos\angle\rvert=0{,}858$) \`e il confondimento churn--tasso che fa fallire la risoluzione a $K=1$ sui soli momenti aggregati.}
+\label{fig:fakenews}
+\end{figure}
+
+\section{Validazioni interne}\label{sec:validazioni}
+Quattro verifiche separano ci\`o che \`e esatto da ci\`o che \`e approssimato. La decomposizione (I.11) \`e un'identit\`a algebrica e come tale tiene alla precisione di macchina: sul caso di riferimento lo scarto fra $I^{\mathrm{SSJ}}$, la somma dei contributi di blocco e il calcolo diretto $\tfrac12\Delta\eta^{\star\prime}\Omega^{-1}\Delta\eta^\star$ \`e nullo in doppia precisione. La quadratura di Imhof che implementa la (I.13) \`e validata contro Monte Carlo: nel caso non degenere di riferimento --- iniezione aggregata, quota del blocco $A_3$, $s_{\mathrm{oss}}=0{,}0087$ --- il p-value analitico \`e $0{,}03708$ contro $0{,}03681$ su $4\times10^5$ estrazioni, uno scarto inferiore all'errore standard Monte Carlo ($\approx0{,}0003$); la Figura~\ref{fig:imhof} mostra la sovrapposizione dell'intera curva $p_k(s)$ con la coda empirica, fino al pavimento di risoluzione del campionamento. L'identit\`a di annidamento --- colonne del Jacobiano al livello $K$ uguali alle somme delle colonne ottili --- tiene a $2{,}2\times10^{-8}$ relativo, il residuo della sola differenziazione numerica. Infine la concordanza, che dopo l'Osservazione 9.5 misura la qualit\`a della linearizzazione e non pi\`u la validit\`a del concetto di attribuzione: l'errore relativo fra residuo non lineare iniettato e previsione lineare $J\eta$ \`e $0{,}8\%$ per l'iniezione aggregata e fra $2{,}0\%$ e $4{,}2\%$ per i tilt --- piccolo, ma non zero, e la sua proiezione sulla direzione del residuo \`e la contaminazione non lineare di cui la Sezione~\ref{sec:limiti} discute il ruolo.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{F2_imhof.pdf}
+\caption{Legge esatta del null direzionale (I.13) per la quota del blocco $A_3$ a $K=4$, calcolata per quadratura di Imhof (linea continua), contro la coda empirica su $4\times10^5$ estrazioni del null (punteggiata): le due curve sono indistinguibili fino al pavimento Monte Carlo. Il punto indica la quota osservata nell'iniezione aggregata, $s_{\mathrm{oss}}=0{,}0087$, $p=0{,}0371$.}
+\label{fig:imhof}
+\end{figure}
+
+\section{Confusione, molteplicit\`a e la statistica di attribuzione}\label{sec:confusione}
+La matrice di confusione pre-dati della Definizione 10.2 \`e in Figura~\ref{fig:confusione} per $K=4$ sui soli momenti aggregati: a sinistra le quote $S_{\ell k}$, a destra i p-value $P_{\ell k}$ in scala logaritmica. La struttura \`e leggibile a colpo d'occhio ed \`e coerente con la geometria delle direzioni confondenti, i cui coseni in metrica $Q_{\mathrm{tot}}$ valgono $\cos(v_3,v_4)=0{,}997$, $\cos(v_1,v_3)=0{,}930$, $\cos(v_1,v_4)=0{,}904$ e $\cos(v_{\mathrm{agg}},v_2)=0{,}815$: i due quartili superiori sono pressoch\'e indistinguibili fra loro, e tutti i blocchi patrimoniali si confondono parzialmente con il primo.
+
+Sui p-value marginali si manifesta esattamente la patologia anticipata dall'Osservazione 10.6, e in forma pi\`u severa del previsto: nelle righe delle iniezioni forti --- $A_1$, $A_3$, $A_4$ --- i p-value saturano sotto $10^{-12}$ su \emph{tutti} i blocchi patrimoniali simultaneamente, sicch\'e l'$\arg\min_k P_{\ell k}$ della Definizione 10.2 \`e numericamente mal definito: la concentrazione \`e anomala ovunque, e il null direzionale, che \`e un null di genericit\`a e non di assenza di segnale, non discrimina pi\`u. Fin qui la teoria aveva previsto. Il punto nuovo \`e che il rimedio proposto dalla stessa Osservazione --- i contrasti a coppie $\pi_{kj}$, anch'essi weighted-$\chi^2$ via Davies --- non ripara: l'attribuzione worst-pair sbaglia sistematicamente verso i blocchi ad alta capacit\`a, assegnando ad $A_4$ le iniezioni su $A_2$ e $A_3$, e lo fa anche quando il residuo \`e la previsione lineare esatta $J\eta$, dunque per confondimento \emph{strutturale} della geometria e non per contaminazione non lineare. La ragione \`e meccanica: il contrasto $s_k-s_j$ non \`e normalizzato per ci\`o che ciascun blocco pu\`o raggiungere, e con $\lambda_{\max}^{(A_4)}=0{,}277$ contro $\lambda_{\max}^{(A_2)}=0{,}022$ il blocco capiente assorbe quota anche da residui che non lo riguardano.
+
+La statistica corretta discende dalla Definizione 10.1 come corollario: la \emph{frazione di capacit\`a utilizzata}
+\begin{equation}\label{eq:utilization}
+u_k\;:=\;\frac{s_k(\hat r)}{\lambda_{\max}^{(k)}}\;\in\;[0,1],
+\end{equation}
+ossia la quota osservata rapportata al massimo del quoziente di Rayleigh generalizzato che il blocco pu\`o raggiungere, raggiunto in $\hat r\propto v_k$. \`E invariante per riscalamento della geometria del blocco e vale $1$ se e solo se il residuo giace sulla direzione massimamente confondente. Su tutte le iniezioni e su tutti i livelli in cui esiste una risoluzione, l'attribuzione $\arg\max_k u_k$ \`e corretta dove il worst-pair fallisce --- inclusa l'iniezione debole su $A_2$, dove $u_{A_2}=s_{A_2}/0{,}022$ emerge nettamente bench\'e $s_{A_2}$ sia minuscola in valore assoluto. La proposta di emendamento alla Definizione 10.2 \`e dunque di separare i due giudizi: \emph{identificazione} del blocco con $\arg\max_k u_k$, \emph{significativit\`a} con il p-value (I.13) del solo blocco attribuito, richiedendo $P_{\ell,\hat k(\ell)}\le\alpha$; il margine $u_{(1)}-u_{(2)}$ fra le prime due frazioni di utilizzo diventa la misura naturale di nettezza dell'attribuzione, ed \`e la quantit\`a su cui la Sezione~\ref{sec:risoluzione} definisce operativamente la risoluzione.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{F3_confusione.pdf}
+\caption{Matrice di confusione pre-dati a $K=4$, soli momenti aggregati, $\Neff=8000$, $\rho=128$. (a) Quote $S_{\ell k}=s_k(r^{(\ell)})$ sui residui delle cinque iniezioni; i riquadri evidenziano la diagonale. (b) P-value direzionali $P_{\ell k}$ in scala $-\log_{10}$: nelle righe a segnale forte i p-value saturano su pi\`u blocchi simultaneamente e l'$\arg\min$ \`e mal definito (molteplicit\`a, Osservazione 10.6).}
+\label{fig:confusione}
+\end{figure}
+
+\section{Risoluzione della famiglia annidata e dipendenza dai momenti}\label{sec:risoluzione}
+La Tabella~\ref{tab:risoluzione} e la Figura~\ref{fig:risoluzione} riportano il verdetto di risoluzione --- attribuzione per frazione di utilizzo corretta su tutte le iniezioni del livello, con il margine minimo e il peggior p-value del blocco vero --- lungo la famiglia annidata, per i due insiemi di momenti.
+
+Sui soli momenti aggregati l'esito \`e non monotono, e questo \`e il quarto risultato sostanziale. Il livello $K=1$ \emph{fallisce}: il tilt uniforme viene attribuito al blocco aggregato con margine $0{,}443$, perch\'e --- come anticipato in Figura~\ref{fig:fakenews}(b) --- sul consumo aggregato un aumento generalizzato del churn \`e quasi collineare a uno shock di tasso; \`e il confondimento economicamente pi\`u interessante dell'esercizio, fra canale precauzionale e canale intertemporale, ed \`e invisibile a qualunque diagnostica condotta sui soli aggregati. Il livello $K=2$ risolve con margine $0{,}096$: spezzare la popolazione in due met\`a patrimoniali basta a separare il churn dal tasso, perch\'e i due tilt di met\`a hanno impronte aggregate di profilo diverso. Il livello $K=4$ \`e formalmente risolto ma al limite della degenerazione: il margine minimo \`e $4{,}4\times10^{-6}$, interamente concentrato sulla coppia $A_3$--$A_4$ i cui coni di confondimento quasi coincidono ($\cos(v_3,v_4)=0{,}997$). Il livello $K=8$ fallisce con inversioni multiple fra ottili adiacenti. La risoluzione della famiglia, nel senso della Definizione 10.2, \`e dunque $K=2$ --- ma la non monotonia mostra che la Definizione va letta con cura: l'insieme dei livelli risolventi non \`e un segmento iniziale della famiglia, sicch\'e il criterio d'arresto del raffinamento non pu\`o essere ``raffina finch\'e non fallisce'' ma richiede la scansione dell'intera famiglia; e un fallimento al livello pi\`u grossolano non \`e un'anomalia ma un'informazione, giacch\'e segnala che la partizione banale proietta il layer idiosincratico su un'unica direzione aggregata gi\`a occupata.
+
+L'aumento dell'insieme dei momenti scioglie il quadro. Aggiungendo dodici momenti distributivi --- la deviazione percentuale del consumo del bottom-50\% per ricchezza di inizio periodo, massa $0{,}482$, orizzonte $12$ trimestri --- e ricalibrando $\rho=179{,}4$ allo stesso fit medio, il livello $K=1$ si sblocca con margine $0{,}792$ e $p$ del blocco vero $2{,}9\times10^{-10}$: i momenti del gruppo basso rompono la collinearit\`a churn--tasso, perch\'e il tilt colpisce il consumo dei poveri in proporzione molto maggiore di quanto faccia il tasso. Il margine a $K=2$ quasi quadruplica a $0{,}355$; il livello $K=4$ passa da degenere a solidamente risolto, margine $0{,}092$, e su questi momenti anche l'attribuzione worst-pair torna corretta fino a $K=4$; il livello $K=8$ resta non risolto, ma con margine $0{,}0056$, ventiquattro volte pi\`u ampio. Coerentemente, la stessa iniezione porta pi\`u informazione: per quella aggregata $I^{\mathrm{SSJ}}$ sale da $2{,}09$ a $4{,}14$ e la $\DEP$ scende da $0{,}154$ a $0{,}075$.
+
+La lettura \`e una sola e conviene enunciarla come emendamento: \emph{la risoluzione \`e una propriet\`a congiunta della coppia dizionario--momenti}, non del solo dizionario. La Definizione 10.2 va indicizzata a entrambi gli argomenti, e l'Osservazione 9.5 --- il criterio d'arresto del raffinamento della sieve --- va letta condizionatamente all'insieme dei momenti vincolati. La direzione inversa \`e altrettanto utile e gratuita: a dizionario fissato, la coppia $(S,P)$ pre-dati diventa un criterio di \emph{valore diagnostico dei momenti}, che indica quali target aggiungere per separare i blocchi confusi prima di stimare alcunch\'e --- qui, un solo blocco di momenti distributivi sposta la partizione risolvente da $K=2$ a $K=4$.
+
+\begin{table}[t]
+\centering\small
+\caption{Verdetto di risoluzione per livello della famiglia annidata, attribuzione per frazione di capacit\`a utilizzata \eqref{eq:utilization}: esito (tutte le iniezioni del livello attribuite correttamente), margine minimo $u_{(1)}-u_{(2)}$, peggior p-value del blocco vero. $\Neff=8000$; $\rho=128$ (aggregati), $179{,}4$ (aumentati), fit medio $0{,}95$ a $K=4$ in entrambi i casi.}
+\label{tab:risoluzione}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{soli aggregati ($H=24$)} & \multicolumn{3}{c}{aumentati ($H=24+12$)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+livello & esito & margine & $\max_\ell P_{\ell,k(\ell)}$ & esito & margine & $\max_\ell P_{\ell,k(\ell)}$\\
+\midrule
+$K=1$ & no & $0{,}443$ & $\approx1$ & s\`i & $0{,}792$ & $2{,}9\times10^{-10}$\\
+$K=2$ & s\`i & $0{,}096$ & $9{,}3\times10^{-14}$ & s\`i & $0{,}355$ & $1{,}7\times10^{-6}$\\
+$K=4$ & s\`i & $4{,}4\times10^{-6}$ & $2{,}8\times10^{-3}$ & s\`i & $0{,}092$ & $4{,}1\times10^{-6}$\\
+$K=8$ & no & $2{,}4\times10^{-4}$ & $\approx1$ & no & $5{,}6\times10^{-3}$ & $2{,}1\times10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{F4_risoluzione.pdf}
+\caption{Margine minimo di attribuzione (scala logaritmica) per livello della famiglia annidata e per insieme dei momenti; il colore indica l'esito. La risoluzione non \`e monotona nel raffinamento --- $K=1$ fallisce e $K=2$ risolve sui soli aggregati --- ed \`e strettamente crescente nell'insieme dei momenti: dodici momenti del bottom-50\% sbloccano $K=1$ e spostano la partizione risolvente da $K=2$ a $K=4$.}
+\label{fig:risoluzione}
+\end{figure}
+
+\section{Stabilit\`a C3 in forma analitica}\label{sec:c3}
+Il controllo C3, nella forma riallocata dell'Osservazione 10.5, \`e un ricalcolo in forma chiusa della coppia $(M,\{Q_k\})$ a $\rho$ scalato. La Tabella~\ref{tab:c3} riporta, per l'iniezione aggregata a $K=4$, fit e quote a $\rho\times\{0{,}1;\,1;\,10\}$: fra $\rho$ e $10\rho$ le quote sono stabili al secondo decimale ($0{,}891\to0{,}902$ sul blocco aggregato); a $0{,}1\rho$ il fit scende a $0{,}69$ e la quota aggregata a $0{,}80$, con il rilascio assorbito quasi interamente dal primo quartile --- la riallocazione fit--attribuzione si muove nella direzione attesa, senza ribaltamenti dell'ordinamento.
+
+\begin{table}[t]
+\centering\small
+\caption{Controllo C3 analitico: iniezione aggregata, $K=4$, soli momenti aggregati, $\Neff=8000$.}
+\label{tab:c3}
+\begin{tabular}{lcccccc}
+\toprule
+peso & fit & agg & $A_1$ & $A_2$ & $A_3$ & $A_4$\\
+\midrule
+$0{,}1\,\rho$ & $0{,}691$ & $0{,}797$ & $0{,}164$ & $0{,}010$ & $0{,}013$ & $0{,}015$\\
+$\rho$ & $0{,}919$ & $0{,}891$ & $0{,}080$ & $0{,}014$ & $0{,}009$ & $0{,}006$\\
+$10\,\rho$ & $0{,}988$ & $0{,}902$ & $0{,}067$ & $0{,}016$ & $0{,}008$ & $0{,}007$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limiti dell'esercizio e implicazioni per la nota}\label{sec:limiti}
+Quattro limiti vanno dichiarati, in ordine di sostanza. Il modello \`e in equilibrio parziale: le colonne fake news incorporano l'anticipazione comportamentale dei sentieri annunciati ma nessuna risposta di prezzo, sicch\'e la separazione $\Omega$--$J$ dell'Osservazione 9.4 \`e esercitata solo nella sua met\`a diretta e il contenuto di equilibrio generale di $J$ resta da verificare nel modello HANK completo. La direzione del residuo non lineare contiene una componente fuori dallo span lineare --- la concordanza quantifica fra l'uno e il quattro per cento --- che la proiezione attribuisce comunque ai blocchi; nei casi al limite, come la coppia $A_3$--$A_4$ a $K=4$, questa contaminazione \`e dello stesso ordine del margine, e infatti l\`i la verit\`a si recupera solo aumentando i momenti. L'orizzonte di troncamento $T=40$ taglia le code delle colonne fake news pi\`u persistenti, un errore che la concordanza ingloba ma non isola. Infine $\Neff$ \`e dichiarato e non stimato: capacit\`a, confusione e risoluzione dipendono dal rapporto di costo fra layer, e la Tabella~\ref{tab:capacita} va letta come analisi di sensitivit\`a obbligatoria del disegno, non come curiosit\`a.
+
+Le implicazioni per la nota e per l'integrazione si lasciano riassumere in quattro emendamenti puntuali, tutti gi\`a argomentati. Alla (I.10) si aggiunge il fattore $\Neff$ come nella \eqref{eq:pinningN}, con l'interpretazione di statistica del disegno empirico da dichiarare accanto ad $\alpha$ e $\rho$. All'Osservazione 10.6 si aggiunge l'avvertenza che i contrasti a coppie, pur risolvendo la molteplicit\`a formale, ereditano la distorsione verso i blocchi ad alta capacit\`a e non vanno usati come regola di attribuzione. Nella Definizione 10.2 l'identificazione passa dall'$\arg\min_k P_{\ell k}$ all'$\arg\max_k u_k$ con $u_k=s_k/\lambda_{\max}^{(k)}$, riservando il p-value al giudizio di significativit\`a sul blocco attribuito e il margine di utilizzo alla misura di nettezza. La stessa Definizione, e con essa il criterio d'arresto dell'Osservazione 9.5, vanno indicizzati alla coppia dizionario--momenti, con la lettura duale --- la matrice di confusione come criterio di valore diagnostico dei momenti --- che di quella indicizzazione \`e il dividendo operativo. Nessuno di questi emendamenti tocca i teoremi dell'integrazione, che l'esercizio conferma alla precisione di macchina; tutti toccano il protocollo, ed \`e esattamente il tipo di correzione che un toy onesto deve produrre.
+
+\bigskip
+\noindent\emph{Replicabilit\`a.} L'intero esercizio \`e riprodotto da quattro file Python --- \texttt{model.py} (modello, dizionario, Jacobiano), \texttt{entropic.py} (proiezione, quote, Imhof, capacit\`a, confusione), \texttt{run\_all.py} (famiglia annidata sui momenti aggregati), \texttt{run\_micro.py} (momenti aumentati) --- pi\`u \texttt{figures.py} per le figure, in circa venti secondi complessivi su una macchina ordinaria, senza dipendenze oltre NumPy, SciPy e Matplotlib.
+
+\end{document}
