@@ -1,4 +1,3 @@
-"""Four figures for the numerical appendix. Sober working-paper style."""
 import numpy as np, json, warnings, os
 warnings.filterwarnings('ignore')
 import matplotlib
@@ -40,7 +39,6 @@ m4, qb4, J4 = level(4)
 res4 = np.load('res4_final.npy')
 tq = np.arange(H)
 
-# ===================== F1: fake-news columns & confounding ================
 fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.6))
 cols = [J4[:, 0]] + [J4[:, T*(1+k)] for k in range(4)]
 labs = ['$r$ (tasso)', '$\\delta_{A_1}$', '$\\delta_{A_2}$',
@@ -55,7 +53,6 @@ ax[0].set_xlabel('trimestri'); ax[0].set_ylabel('risposta normalizzata')
 ax[0].set_title('(a) colonne fake news, impulso in $t=0$')
 ax[0].legend(ncol=2, frameon=False, loc='lower right')
 
-# uniform tilt (K=1 injection) vs rate injection, both nonlinear paths
 m1, _, _ = level(1)
 r_agg = solve_path(ss, -0.005 * 0.8 ** np.arange(T), np.zeros((1, T)), m1)
 dd = np.zeros((1, T)); dd[0] = 0.15 * 0.85 ** np.arange(T)
@@ -78,7 +75,6 @@ fig.savefig('figs/F1_fakenews.png', bbox_inches='tight')
 plt.close(fig)
 print('F1 done; cos(r, uniform tilt) =', round(ca, 4))
 
-# ===================== F2: Imhof law vs Monte Carlo ========================
 oinv4 = omega_inv_diag(qb4, SR, NE)
 M4 = projection_matrix(J4, oinv4, RHO)
 Qs4, Qt4 = quad_forms(M4, oinv4, 4)
@@ -113,7 +109,6 @@ fig.savefig('figs/F2_imhof.png', bbox_inches='tight')
 plt.close(fig)
 print('F2 done; s_obs=%.4f p=%.5f' % (s_obs, p_obs))
 
-# ===================== F3: confusion matrices S and P (K=4, agg) ==========
 S = np.array(R['levels']['4']['S']); P = np.array(R['levels']['4']['P'])
 labs5 = ['agg', '$A_1$', '$A_2$', '$A_3$', '$A_4$']
 cmap = LinearSegmentedColormap.from_list('w2b', ['#ffffff', BLU])
@@ -151,7 +146,6 @@ fig.savefig('figs/F3_confusione.png', bbox_inches='tight')
 plt.close(fig)
 print('F3 done')
 
-# ===================== F4: resolution vs moment set ========================
 Ks = [1, 2, 4, 8]
 agg_m = [R['levels'][str(k)] for k in Ks]
 mic_m = [Rm['levels'][str(k)] for k in Ks]
