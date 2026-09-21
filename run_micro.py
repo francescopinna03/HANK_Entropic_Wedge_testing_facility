@@ -1,7 +1,5 @@
-"""Resolution analysis with AUGMENTED moments: 24 aggregate dC_t plus
-12 distributional dCb_t (bottom-50% by beginning-of-period wealth).
-Same nested dictionary family K in {1,2,4,8}, same priors, rho recalibrated
-at K=4 for 95% average fit. Output: results_micro.json."""
+#Resolution analysis with AUGMENTED moments; 24 aggregate dC_t plus 12 distributional dCb_t (bottom-50% by beginning-of-period wealth)
+
 import numpy as np, json, warnings, time, os
 warnings.filterwarnings('ignore')
 from model import *
@@ -19,16 +17,14 @@ t_all = time.time()
 ss = steady_state()
 results = {}
 
-# ---------- bottom-50% mask from the beginning-of-period marginal ----------
-mu_a = ss['mu'].sum(1)                       # beginning-of-period wealth marginal
+mu_a = ss['mu'].sum(1)  # beginning-of-period wealth marginal
 cum = np.cumsum(mu_a)
-em = cum <= 0.5 + 1e-12                      # bottom-50% by wealth
+em = cum <= 0.5 + 1e-12  # bottom-50% by wealth
 results['bottom_mass'] = float(mu_a[em].sum())
 results['bottom_cells'] = int(em.sum())
 print('bottom-50%% mask: %d grid points, mass %.4f'
       % (em.sum(), mu_a[em].sum()))
 
-# ---------- octile dictionary and augmented Jacobian ----------
 masks8, masses8 = make_regions(ss['mu_end'], 8)
 qb8 = qbar(ss['mu_end'], masks8)
 t0 = time.time()
@@ -58,7 +54,6 @@ def injections(masksK):
                              extra_mask=em, Hb=HB))
     return np.array(rs)
 
-# ---------- calibrate rho at K=4 (same protocol as run_all) ----------
 masks4, _ = make_regions(ss['mu_end'], 4)
 m4, qb4, J4m = level(4)
 assert np.array_equal(masks4, m4)
@@ -80,7 +75,6 @@ print('rho calibrated at K=4 (augmented moments): %.4g' % RHO)
 results['NE'], results['rho'], results['sigma_r'] = NE, float(RHO), SIGMA_R
 results['alpha'], results['amp'], results['Hb'] = ALPHA, AMP, HB
 
-# ---------- per-level analysis (mirrors run_all.analyze) ----------
 def analyze(Kc):
     masksK, qbK, JK = level(Kc)
     oinv = omega_inv_diag(qbK, SIGMA_R, NE)
@@ -136,7 +130,6 @@ for Kc in [1, 2, 4, 8]:
 
 results['levels'] = {str(k): v for k, v in levels.items()}
 
-# ---------- side-by-side verdict vs aggregate-only moments ----------
 agg = json.load(open('results.json'))
 print('\n--- resolution verdict (utilization attribution), per level ---')
 print('%-4s %-22s %-22s' % ('K', 'agg-only moments', 'augmented (+bottom50)'))
