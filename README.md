@@ -1,18 +1,18 @@
 # Minimum-action diagnostics of distributional misspecification in HANK models
 
-Numerical laboratory for the M.Sc. thesis of Francesco Pinna (LUISS Guido Carli, Department of Economics and Finance), supervised by Pietro Reichlin.
+Numerical laboratory for the M.Sc. thesis of Francesco Pinna (LUISS Guido Carli, Department of Economics and Finance).
 
-## The question
+## Research Question
 
 A heterogeneous-agent New Keynesian model can reproduce the aggregate response of consumption to a monetary shock while misrepresenting how income risk is distributed across households, because errors of opposite sign in different regions of the wealth distribution offset in the aggregate. The diagnostic studied in the thesis asks which deformation of the household income process, at minimum informational cost, reconciles the model with a set of observed moments, and where in the wealth distribution that cost is spent.
 
-## What this repository does
+## Role of this repository
 
 The code runs a controlled experiment on a one-asset Aiyagari economy at quarterly frequency. A known misspecification of the income process is injected in a known region of the wealth distribution, the resulting consumption response is computed on the nonlinear perfect-foresight path, and the diagnostic is asked to attribute the gap. Because the truth is known by construction and the experiments carry no sampling noise, every attribution error reflects the geometry of the problem.
 
 The deformation scales the probability of switching income state for households whose end-of-period wealth falls in a given region. Its cost is the second-order relative entropy of the deformed income process with respect to the baseline, which weights each region by the expected number of income transitions originating there. An aggregate channel, a misspecified path of the real rate, competes with the regional deformations.
 
-## Main findings, read economically
+## Economic interpretation of main findings
 
 The aggregate consumption response makes the two tails of the wealth distribution visible and the middle almost invisible. In the bottom quartile, where virtually no household holds the high income state, more frequent income transitions work as an improvement in income prospects for households that consume 80 percent of a transfer within the quarter. In the top quartile, where 86 percent of households hold the high state, the same deformation works as a worsening of prospects for the households that own 57 percent of wealth. In the second quartile the two states are almost equally represented, the effects on expected income offset, and the deformation leaves almost no trace on aggregate consumption.
 
@@ -47,4 +47,4 @@ The full pipeline runs in under a minute on an ordinary machine.
 
 ## Contact
 
-Francesco Pinna, Department of Economics and Finance, LUISS Guido Carli, francescopinna03@gmail.com
+Francesco Pinna, Department of Economics and Finance, LUISS Guido Carli, francesco.pinna@studenti.luiss.it
