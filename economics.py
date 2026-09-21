@@ -1,16 +1,5 @@
-"""Economic descriptors of the toy economy, used in the note on the code.
+# Economic descriptors of the toy economy, used in the note on the code.
 
-Computes, on the steady state and on the controlled injections of run_all.py:
-  - steady-state aggregates, mass at the borrowing constraint, average MPC;
-  - by wealth quartile: mass, quarterly MPC out of a transfer, wealth share,
-    share of households in the high income state (end-of-period measure,
-    which is the membership used by the tilt), pinned transition flow qbar;
-  - aggregate consumption responses (pp) to the injected tilt in each
-    quartile and to the anticipated rate cut;
-  - the rate/uniform-churn confounding, with aggregate moments only and
-    with the bottom-50% consumption moments of run_micro.py.
-Output: results_economics.json and figs/F0_economia.{pdf,png}.
-"""
 import json, os, warnings
 import numpy as np
 warnings.filterwarnings('ignore')
@@ -35,7 +24,7 @@ ss = steady_state()
 mu, c, mu_end = ss['mu'], ss['c'], ss['mu_end']
 out = {}
 
-# ---------- steady state ----------
+# steady state
 eps = 1e-4
 mpc = np.empty_like(c)
 for z in range(NZ):
@@ -48,12 +37,12 @@ out['steady_state'] = dict(
     mass_constraint_low_high=[float(x) for x in mu[0]],
     avg_quarterly_mpc=float(np.sum(mu * mpc)))
 
-# ---------- quartiles ----------
+# quartiles
 # beginning-of-period quartiles for MPC and wealth shares
+
 ma = mu.sum(1); cum = np.cumsum(ma)
 cuts = [0] + [int(np.searchsorted(cum, q)) + 1 for q in (0.25, 0.5, 0.75)] + [NA]
 W = float(np.sum(mu * AGRID[:, None]))
-# end-of-period quartiles: the membership used by the tilt
 m4, _ = make_regions(mu_end, 4)
 qb4 = qbar(mu_end, m4)
 quart = []
@@ -72,7 +61,7 @@ for k in range(4):
         qbar=float(qb4[k])))
 out['quartiles'] = quart
 
-# ---------- responses to the injections ----------
+# responses to the injections
 resp = {}
 for k in range(4):
     dd = np.zeros((4, T)); dd[k] = AMP * DEC ** np.arange(T)
@@ -80,9 +69,9 @@ for k in range(4):
 resp['rate_cut'] = solve_path(ss, DR_INJ, np.zeros((4, T)), m4)
 out['responses_pp'] = {key: v.tolist() for key, v in resp.items()}
 
-# ---------- rate / uniform churn confounding ----------
+# rate / uniform churn confounding
 m1, _ = make_regions(mu_end, 1)
-em = np.cumsum(ma) <= 0.5 + 1e-12            # bottom-50% as in run_micro.py
+em = np.cumsum(ma) <= 0.5 + 1e-12   # bottom-50% as in run_micro.py
 rr = solve_path(ss, DR_INJ, np.zeros((1, T)), m1, extra_mask=em, Hb=HB)
 dd = np.zeros((1, T)); dd[0] = AMP * DEC ** np.arange(T)
 ru = solve_path(ss, np.zeros(T), dd, m1, extra_mask=em, Hb=HB)
@@ -96,7 +85,7 @@ out['confounding'] = dict(
 
 json.dump(out, open('results_economics.json', 'w'), indent=1)
 
-# ---------- figure F0 ----------
+# figure F0
 tq = np.arange(H)
 fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7))
 styles = [(BLU, '-'), ('#4f81bd', '-'), (ROS, '-'), ('#d99694', '-')]
