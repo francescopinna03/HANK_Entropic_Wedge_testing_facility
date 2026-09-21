@@ -3,19 +3,11 @@
 import json, os, warnings
 import numpy as np
 warnings.filterwarnings('ignore')
-import matplotlib
-matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from model import *
+from plotstyle import BLU, GRI, ROS, legend_below, save
 
 os.makedirs('figs', exist_ok=True)
-plt.rcParams.update({
-    'font.family': 'serif', 'font.size': 9, 'axes.titlesize': 9.5,
-    'axes.labelsize': 9, 'legend.fontsize': 8, 'xtick.labelsize': 8,
-    'ytick.labelsize': 8, 'axes.spines.top': False,
-    'axes.spines.right': False, 'figure.dpi': 150,
-    'axes.linewidth': 0.7, 'lines.linewidth': 1.4})
-BLU, GRI, ROS = '#1f4e79', '#7f7f7f', '#a63d40'
 
 DEC, AMP, HB = 0.85, 0.15, 12
 DR_INJ = -0.005 * 0.8 ** np.arange(T)
@@ -87,28 +79,24 @@ json.dump(out, open('results_economics.json', 'w'), indent=1)
 
 # figure F0
 tq = np.arange(H)
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7))
-styles = [(BLU, '-'), ('#4f81bd', '-'), (ROS, '-'), ('#d99694', '-')]
+fig, ax = plt.subplots(1, 2, figsize=(6.8, 3.1))
+styles = [BLU, '#4f81bd', ROS, '#d99694']
 for k in range(4):
-    co, ls = styles[k]
     hs = quart[k]['high_state_share_eop']
-    ax[0].plot(tq, resp['tilt_A%d' % (k + 1)][:H], color=co, ls=ls,
-               label='Q%d (%d%%)' % (k + 1, round(100 * hs)))
+    ax[0].plot(tq, resp['tilt_A%d' % (k + 1)][:H], color=styles[k],
+               label='$Q_%d$, %d%% a reddito alto' % (k + 1, round(100 * hs)))
 ax[0].axhline(0, color='k', lw=0.5)
 ax[0].set_xlabel('trimestri'); ax[0].set_ylabel('consumo aggregato, p.p.')
 ax[0].set_title('(a) churn in un quartile di ricchezza')
-ax[0].set_ylim(-0.25, 0.55)
-ax[0].legend(frameon=False, loc='upper right', ncol=2, fontsize=7,
-             title='quartile (quota a reddito alto)', title_fontsize=7)
+legend_below(ax[0], ncol=2, gap=0.27)
 ax[1].plot(tq, rr[:H], color=GRI, ls='--', label='taglio del tasso')
 ax[1].plot(tq, ru[:H], color=BLU, label='aumento uniforme del churn')
 ax[1].axhline(0, color='k', lw=0.5)
 ax[1].set_xlabel('trimestri'); ax[1].set_ylabel('consumo aggregato, p.p.')
 ax[1].set_title('(b) taglio del tasso e churn uniforme')
-ax[1].legend(frameon=False, loc='upper right', fontsize=7)
-fig.tight_layout()
-fig.savefig('figs/F0_economia.pdf', bbox_inches='tight')
-fig.savefig('figs/F0_economia.png', bbox_inches='tight')
+legend_below(ax[1], ncol=1, gap=0.27)
+fig.tight_layout(w_pad=2.0)
+save(fig, 'F0_economia')
 
 print(json.dumps(out['steady_state'], indent=1))
 for k, q in enumerate(quart):

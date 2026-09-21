@@ -151,7 +151,7 @@ Il secondo limite è la natura della deformazione. Un aumento simmetrico del chu
 Il terzo limite riguarda la convenzione di scala. Il peso \eqref{eq:qbar} adotta la forma in tempo continuo, mentre il calcolo esatto in tempo discreto \eqref{eq:bernoulli} lo moltiplicherebbe per $1/(1-p)\approx1{,}08$. Poiché la probabilità di transizione è la stessa in tutte le regioni, il fattore riscala in modo uniforme i blocchi idiosincratici ed equivale a un aumento di $\Neff$ da $8000$ a circa $8650$, una variazione ampiamente interna all'analisi di sensitività della Sezione~\ref{sec:neff}. Lo Jacobiano è inoltre calcolato per perturbazioni dirette del sentiero non lineare, un procedimento esatto ma costoso che nel modello completo sarà sostituito dall'algoritmo delle colonne fake news di Auclert, Bardóczy, Rognlie e Straub (2021), e l'orizzonte di $40$ trimestri tronca le code delle risposte più persistenti.
 
 \section{Struttura del codice e riproduzione}\label{sec:codice}
-Il repository contiene sei file Python, elencati nella Tabella~\ref{tab:codice} con il loro ruolo economico. L'intero esercizio si riproduce eseguendo in sequenza i quattro script di analisi con il comando \texttt{make}, in meno di un minuto su una macchina ordinaria e con la sola dipendenza da NumPy, SciPy e Matplotlib.
+Il repository contiene sette file Python, elencati nella Tabella~\ref{tab:codice} con il loro ruolo economico. L'intero esercizio si riproduce eseguendo in sequenza i quattro script di analisi con il comando \texttt{make}, in meno di un minuto su una macchina ordinaria e con la sola dipendenza da NumPy, SciPy e Matplotlib.
 
 \begin{table}[t]
 \centering\small
@@ -167,6 +167,7 @@ file & funzione\\
 \texttt{run\_micro.py} & stessa analisi con i momenti della metà inferiore della distribuzione, confronto della Tabella~\ref{tab:risoluzione}\\
 \texttt{economics.py} & descrittori economici della Tabella~\ref{tab:quartili}, risposte e confondimento della Figura~\ref{fig:economia}\\
 \texttt{figures.py} & figure dell'appendice numerica di giugno\\
+\texttt{plotstyle.py} & stile comune delle figure e produzione di PDF identici a ogni esecuzione\\
 \bottomrule
 \end{tabular}
 \end{table}

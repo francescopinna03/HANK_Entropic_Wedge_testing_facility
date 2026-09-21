@@ -8,10 +8,10 @@ results.json: model.py entropic.py run_all.py
 results_micro.json: results.json run_micro.py
 	$(PY) run_micro.py
 
-results_economics.json: model.py economics.py
+results_economics.json: model.py economics.py plotstyle.py
 	$(PY) economics.py
 
-figs/F4_risoluzione.pdf: results.json results_micro.json figures.py
+figs/F4_risoluzione.pdf: results.json results_micro.json figures.py plotstyle.py
 	$(PY) figures.py
 
 docs: all

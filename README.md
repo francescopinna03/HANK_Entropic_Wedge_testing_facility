@@ -42,6 +42,7 @@ The full pipeline runs in under a minute on an ordinary machine.
 | `run_micro.py` | the same analysis with bottom-half consumption moments added |
 | `economics.py` | economic descriptors by wealth quartile, consumption responses, rate and churn confounding |
 | `figures.py` | figures of the June numerical appendix |
+| `plotstyle.py` | common figure style, deterministic PDF output |
 
 `docs/nota_codice.pdf` describes the economic content of the results and the structure of the code (in Italian). `docs/appendice_numerica_toy.pdf` is the numerical appendix of June 2026, which documents the protocol in full.
 
