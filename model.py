@@ -63,13 +63,15 @@ CALIBRATIONS = dict(
     lab=dict(beta=0.97, r=0.01, a_max=60.0, income=dict(kind='two_state', y=[0.70, 1.30], p_switch=0.075)),
     liquid=dict(beta=None, beta_solved=0.954320, r=0.01, a_max=40.0, wealth_target=1.04, income=dict(kind='rouwenhorst', n=7, rho=0.966, sigma=0.5)),
     total=dict(beta=None, beta_solved=0.975019, r=0.01, a_max=200.0, wealth_target=5.6, income=dict(kind='rouwenhorst', n=7, rho=0.966, sigma=0.5)),
+    tariff=dict(beta=None, beta_solved=0.978807, gamma=3.0, r=0.012578, a_min=-4.2, a_max=40.0, wealth_target=0.0, income=dict(kind='two_state', y=[0.723558, 1.276442], p_switch=1.0 / 12.0), incidence=dict(curvature=2.5, points=[1.32, 4.58, 1.36])),
+    tariff_low=dict(beta=None, beta_solved=0.983380, gamma=3.0, r=0.012578, a_min=-4.2, a_max=40.0, wealth_target=0.0, income=dict(kind='two_state', y=[0.791474, 1.208526], p_switch=1.0 / 12.0), incidence=dict(curvature=2.5, points=[1.32, 4.58, 1.36], reference='tariff')),
 )
 CALIBRATION = os.environ.get('HANK_CALIBRATION', 'lab')
 _cal = CALIBRATIONS[CALIBRATION]
 
 # calibration
 BETA = _cal['beta']  # quarterly discount factor
-GAMMA = 2.0          # CRRA
+GAMMA = _cal.get('gamma', 2.0)          # CRRA
 R_SS = _cal['r']     # quarterly real rate (4% annual)
 if _cal['income']['kind'] == 'two_state':
     Y = np.array(_cal['income']['y'])          # income states (mean 1)
@@ -81,7 +83,7 @@ else:
 NZ = Y.size
 
 NA = 120
-A_MIN, A_MAX = 0.0, _cal['a_max']
+A_MIN, A_MAX = _cal.get('a_min', 0.0), _cal['a_max']
 AGRID = A_MIN + (A_MAX - A_MIN) * np.linspace(0.0, 1.0, NA) ** 2.5
 
 T = 40     # truncation horizon for input paths
@@ -145,15 +147,19 @@ def forward_step(mu, g, Pi_t):
 
 
 # steady state
-def steady_state(tol=1e-12, maxit=10000, beta=None):
-    Pi_ss = tilted_Pi(np.zeros(NA))
-    c = (R_SS * AGRID[:, None] + Y[None, :]) + 1e-2   # init
-    for it in range(maxit):
-        c_new, g = egm_step(c, Pi_ss, R_SS, R_SS, beta)
-        err = np.max(np.abs(c_new - c))
-        c = c_new
-        if err < tol:
-            break
+def steady_state(tol=1e-12, maxit=10000, beta=None, Pi_ss=None, policy=None):
+    if Pi_ss is None:
+        Pi_ss = tilted_Pi(np.zeros(NA))
+    if policy is None:
+        c = (R_SS * AGRID[:, None] + Y[None, :]) + 1e-2   # init
+        for it in range(maxit):
+            c_new, g = egm_step(c, Pi_ss, R_SS, R_SS, beta)
+            err = np.max(np.abs(c_new - c))
+            c = c_new
+            if err < tol:
+                break
+    else:
+        c, g = policy
     mu = np.ones((NA, NZ)) / (NA * NZ)
     for it in range(maxit):
         mu_new, mu_end = forward_step(mu, g, Pi_ss)
@@ -281,10 +287,10 @@ def build_jacobian(ss, masks, eps_r=1e-5, eps_d=1e-4, extra_mask=None, Hb=12):
     return J
 
 
-def calibrate_beta(target, lo=0.90, hi=0.999, tol=1e-6):
+def calibrate_beta(target, lo=0.90, hi=0.999, tol=1e-6, Pi_ss=None):
     for _ in range(60):
         mid = 0.5 * (lo + hi)
-        if steady_state(beta=mid)['A'] < target:
+        if steady_state(beta=mid, Pi_ss=Pi_ss)['A'] < target:
             lo = mid
         else:
             hi = mid
