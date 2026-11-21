@@ -1,16 +1,64 @@
 # Economic descriptors of the toy economy, used in the note on the code.
 
-import json, os, warnings
+import json, os, sys, warnings
 import numpy as np
 warnings.filterwarnings('ignore')
 import matplotlib.pyplot as plt
+from scipy.stats import norm
 from model import *
+from exact import *
 from plotstyle import BLU, GRI, ROS, legend_below, save
 
 os.makedirs('figs', exist_ok=True)
 
 DEC, AMP, HB = 0.85, 0.15, 12
 DR_INJ = -0.005 * 0.8 ** np.arange(T)
+
+if '--incidence' in sys.argv:
+    inc = CALIBRATIONS[CALIBRATION]['incidence']
+    nu, points = inc['curvature'], np.array(inc['points'])
+    OUT, STEP = 'results_incidence.json', 2.0
+    results = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    ss = steady_state()
+    y0 = incidence_moments(ss, nu)
+    ref = np.array(results[inc['reference']]['covariances']) if 'reference' in inc else y0[:3]
+    a = points / ref
+    res = dict(beta=BETA, discount_rate=float(-4.0 * np.log(BETA)), interest_rate=float(4.0 * np.log(1.0 + R_SS)), covariances=y0[:3].tolist(),
+               incidence=float(a @ y0[:3]), components=(a * y0[:3]).tolist(), assets=float(y0[3]), limit_share=float(y0[4]),
+               debt_share=float(ss['mu'][AGRID < 0.0].sum()), mpc=float(y0[5]), durations=[], accounts={})
+    print('%s | beta %.6f, annual discount rate %.2f%%, interest rate %.2f%% | assets %.4f, at the limit %.3f, in debt %.3f, quarterly MPC %.3f'
+          % (CALIBRATION, BETA, 100 * res['discount_rate'], 100 * res['interest_rate'], y0[3], y0[4], res['debt_share'], y0[5]))
+    print('covariances with marginal utility (prices, returns, wages) %s | incidence %.2f points %s' % (np.round(y0[:3], 5), res['incidence'], np.round(a * y0[:3], 2)))
+    p0 = 1.0 - PI0[0, 0]
+    for years in [2.0, 2.5, 3.5, 4.0, 5.0]:
+        Pi = tilted_Pi(np.full(NA, 1.0 / (4.0 * years * p0) - 1.0))
+        yf = incidence_moments(steady_state(Pi_ss=Pi, policy=(ss['c'], ss['g'])), nu)
+        yr = incidence_moments(steady_state(Pi_ss=Pi), nu)
+        b = calibrate_beta(ss['A'], lo=0.95, hi=1.0 / (1.0 + R_SS) - 1e-4, tol=1e-8, Pi_ss=Pi)
+        yc = incidence_moments(steady_state(beta=b, Pi_ss=Pi), nu)
+        res['durations'].append(dict(years=years, frozen=float(a @ yf[:3]), reopt=float(a @ yr[:3]), recalibrated=float(a @ yc[:3]),
+                                     components_reopt=(a * yr[:3]).tolist(), components_recalibrated=(a * yc[:3]).tolist(),
+                                     discount_rate_recalibrated=float(-4.0 * np.log(b))))
+        print('duration %.1f years | incidence: frozen %.2f, reopt %.2f, recalibrated %.2f %s (discount rate %.2f%%)'
+              % (years, a @ yf[:3], a @ yr[:3], a @ yc[:3], np.round(a * yc[:3], 2), -400.0 * np.log(b)))
+    for K in [1, 2, 4]:
+        masks, _ = make_regions(ss['mu_end'], K)
+        w = second_order_weights(masks, ss)
+        blocks = [(k, z) for k in range(K) for z in range(NZ) if w[k, z] > 1e-12]
+        wv = np.array([w[k, z] for (k, z) in blocks])
+        res['accounts'][str(K)] = {}
+        for name, reopt in [('frozen', False), ('reopt', True)]:
+            J = stationary_jacobian(ss, masks, blocks, nu, reopt)
+            S = a @ J[:3]
+            acc = conclusion_account(S, J[3:], wv, blocks, K)
+            cost = STEP ** 2 / (2.0 * acc['G'])
+            acc.update(sensitivities=S.tolist(), cost=float(cost), household_years=float(2.0 * norm.ppf(0.9) ** 2 / (4.0 * cost)))
+            res['accounts'][str(K)][name] = acc
+            print('K=%d %-6s | G %.0f | cost of %.0f points %.2e per household and quarter, %.0f household-years | region shares %s | R2 on assets, limit share, MPC %.3f %s'
+                  % (K, name, acc['G'], STEP, cost, acc['household_years'], np.round(acc['region_shares'], 3), acc['r2'], np.round(acc['r2_single'], 3)))
+    results[CALIBRATION] = res
+    json.dump(results, open(OUT, 'w'), indent=1)
+    sys.exit(0)
 
 ss = steady_state()
 mu, c, mu_end = ss['mu'], ss['c'], ss['mu_end']

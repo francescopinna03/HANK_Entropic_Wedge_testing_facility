@@ -237,3 +237,44 @@ def channel_share(delta_state, k):
     p = 0.5 * (dL + dH)
     m = 0.5 * (dL - dH)
     return float(m @ m / (m @ m + p @ p))
+
+
+def stationary_alternative(ss, delta_state, masks, reopt=True, beta=None):
+    dgrid = np.zeros((NA, NZ))
+    for k in range(masks.shape[0]):
+        dgrid[masks[k], :] += delta_state[k][None, :]
+    return steady_state(beta=beta, Pi_ss=tilted_Pi(dgrid), policy=None if reopt else (ss['c'], ss['g']))
+
+
+def incidence_moments(s, curvature=None, eps=1e-4):
+    mu, c, g = s['mu'], s['c'], s['g']
+    up = U_PRIME(c)
+    Eu = np.sum(mu * up)
+    cov = lambda x: float((np.sum(mu * x * up) - np.sum(mu * x) * Eu) / Eu)
+    inc = np.tile(Y[None, :], (NA, 1))
+    k = 0.0 if curvature is None else 1.0 / curvature
+    mpc = np.empty_like(c)
+    for z in range(NZ):
+        mpc[:, z] = (np.interp(AGRID + eps / (1.0 + R_SS), AGRID, c[:, z]) - c[:, z]) / eps
+    return np.array([cov(c + k * inc), cov((1.0 + R_SS) * g), cov((1.0 + k) * inc), s['A'], float(mu[0].sum()), float(np.sum(mu * mpc))])
+
+
+def stationary_jacobian(ss, masks, blocks, curvature=None, reopt=True, eps=1e-4):
+    K = masks.shape[0]
+    J = np.empty((6, len(blocks)))
+    for i, (k, z) in enumerate(blocks):
+        d = np.zeros((K, NZ)); d[k, z] = eps
+        up = incidence_moments(stationary_alternative(ss, d, masks, reopt), curvature)
+        dn = incidence_moments(stationary_alternative(ss, -d, masks, reopt), curvature)
+        J[:, i] = (up - dn) / (2.0 * eps)
+    return J
+
+
+def conclusion_account(S, D, wv, blocks, K):
+    Gcc = float(S @ (S / wv))
+    Gdd = D @ (D / wv).T
+    Gcd = D @ (S / wv)
+    r2 = float(Gcd @ np.linalg.pinv(Gdd, rcond=1e-10) @ Gcd / Gcc)
+    single = [float(Gcd[i] ** 2 / Gdd[i, i] / Gcc) for i in range(D.shape[0])]
+    regions = [float(sum(S[i] ** 2 / wv[i] for i, (k, z) in enumerate(blocks) if k == kk) / Gcc) for kk in range(K)]
+    return dict(G=Gcc, r2=r2, r2_single=single, region_shares=regions)

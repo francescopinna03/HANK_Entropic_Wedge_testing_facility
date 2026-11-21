@@ -32,6 +32,10 @@ results_exact_reopt.json: model.py exact.py channels.py run_exact_reopt.py
 results_economics.json: model.py economics.py plotstyle.py
 	$(PY) economics.py
 
+results_incidence.json: model.py exact.py economics.py
+	HANK_CALIBRATION=tariff $(PY) economics.py --incidence
+	HANK_CALIBRATION=tariff_low $(PY) economics.py --incidence
+
 figs/F4_risoluzione.pdf: results.json results_micro.json figures.py plotstyle.py
 	$(PY) figures.py
 
