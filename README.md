@@ -206,7 +206,7 @@ In the table, a tick means that every experiment is successful, "group" means th
 
 The method is to be applied to the euro area with three sets of estimates.
 
-- monetary policy shocks from the Euro Area Monetary Policy Event-Study Database of Altavilla, Brugnolini, Gürkaynak, Motto and Ragusa (2019),
+- monetary policy shocks from the Euro Area Extended Monetary Policy Event-Study Database of Altavilla, Gürkaynak, Kind and Laeven (2026), which updates the database of Altavilla, Brugnolini, Gürkaynak, Motto and Ragusa (2019),
 - the response of aggregate consumption to these shocks, estimated by local projections on quarterly national accounts together with its covariance matrix,
 - the responses of expected income and of its standard deviation by income quintile, from the ECB Consumer Expectations Survey. Every month since April 2020 the survey asks households how they expect their net income to change over the next 12 months, as a point forecast and as a probability distribution, and classifies them by income quintile.
 
@@ -245,6 +245,23 @@ HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --
 
 `make` runs the household block in isolation, the version with bond-market clearing and the HANK model in the two-state example, and takes a few minutes. The parameterisation is selected by the environment variable `HANK_CALIBRATION`, for instance `HANK_CALIBRATION=liquid python3 run_ge.py --closure hank`. The first two rows of the table of Section 6 are produced by `run_ge.py --closure hank`, the last three by `run_channels.py --closure hank`, with the options shown above for the expectations, with `--aggregate` to leave out the consumption of the poorer half and with `--households` to set $`N`$. The same script prints the error of the linear approximation for each block of responses.
 
+### Data
+
+```
+python3 run_data.py --fetch
+```
+
+`run_data.py` collects the public data for the application of Section 7, writes them as tables in `data/` and prints descriptive checks on the shocks, on the calendar of the survey and on its published statistics. No response to a monetary policy shock is estimated at this stage. The files obtained from the ECB and from Eurostat are stored outside the repository, in the folder named by the environment variable `HANK_DATA` (by default `HANK_data` in the home directory), and `data/manifest.csv` records the address, the date of retrieval and the SHA-256 digest of each. Without options the script compares the stored files with the manifest and rebuilds the tables. With `--fetch` it first downloads the files that are missing, and with `--update` it downloads all of them again and reports how many rows of each table the new releases have added or revised.
+
+| Table | Content | Source |
+|---|---|---|
+| `events.csv` | The monetary policy meetings of the Governing Council from January 1999 to June 2026. For each meeting, the change of the overnight index swap rates with maturities from 1 month to 2 years and of the 2-year German yield, in basis points, and of the Euro Stoxx 50 index, in percent, from before the press release to after the press conference, together with the quarter, the survey wave in progress and the next wave to start. Columns ending in `_pr` and `_pc` refer to the press release and to the press conference alone, and those ending in `_2019` to the earlier database. | Altavilla, Gürkaynak, Kind and Laeven (2026), Altavilla, Brugnolini, Gürkaynak, Motto and Ragusa (2019) |
+| `quarterly.csv` | Consumption of households and of the non-profit institutions serving them and GDP, for the euro area with 20 members, seasonally and calendar adjusted, in volume and at current prices, the harmonised index of consumer prices with and without seasonal adjustment, the 3-month Euribor, the overnight rate (EONIA until the third quarter of 2019, the euro short-term rate plus 8.5 basis points afterwards) and the sum of the changes of `events.csv` over the meetings of each quarter. | Eurostat, ECB |
+| `survey_aggregate.csv` | Published statistics of the Consumer Expectations Survey by month and by income quintile, for the six countries surveyed since 2020, until December 2023, and for the eleven countries surveyed since 2022. They cover the expected growth of household net income, expected inflation, and the expected and past growth of household spending. | ECB Data Portal |
+| `waves.csv` | First and last day of the survey waves from 4 to 81. The end of wave 24, printed in the guide as 5 January 2021, is entered as 5 January 2022. | Microdata guide of the survey, version 10 |
+
+The microdata of the survey, which the standard deviation of expected income requires, are not read yet. They are public, and downloading them from the ECB implies accepting its conditions of use.
+
 ### Names used in the code
 
 | In this file | In the code |
@@ -277,6 +294,8 @@ HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --
 | `run_channels.py` | experiments with two types of change |
 | `run_exact.py`, `run_exact_reopt.py` | comparison between exact and approximate distance |
 | `economics.py`, `figures.py`, `plotstyle.py` | descriptive statistics and figures of the two-state example |
+| `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
+| `run_data.py` | collection of the data and descriptive checks |
 
 ### Earlier versions kept in the code
 
@@ -287,6 +306,8 @@ Two simpler versions of the economy preceded the HANK model and remain available
 Acharya, S., and Dogra, K. (2020). Understanding HANK: Insights from a PRANK. *Econometrica*, 88(3), 1113-1158.
 
 Altavilla, C., Brugnolini, L., Gürkaynak, R. S., Motto, R., and Ragusa, G. (2019). Measuring euro area monetary policy. *Journal of Monetary Economics*, 108, 162-179.
+
+Altavilla, C., Gürkaynak, R. S., Kind, T., and Laeven, L. (2026). Monetary transmission with frequent policy events. *Journal of Monetary Economics*, 163, 103986.
 
 Auclert, A., Bardóczy, B., Rognlie, M., and Straub, L. (2021). Using the sequence-space Jacobian to solve and estimate heterogeneous-agent models. *Econometrica*, 89(5), 2375-2408.
 
