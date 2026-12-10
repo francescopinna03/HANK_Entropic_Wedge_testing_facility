@@ -1,5 +1,6 @@
-import csv, hashlib, os, re, subprocess, urllib.error, urllib.request, zipfile
+import csv, glob, hashlib, math, os, re, subprocess, urllib.error, urllib.request, zipfile
 import xml.etree.ElementTree as ET
+from array import array
 from datetime import date, datetime, timedelta, timezone
 import numpy as np
 
@@ -26,7 +27,9 @@ QUARTERLY = ['quarter', 'consumption', 'consumption_nominal', 'gdp', 'gdp_nomina
              'ois_3m', 'ois_6m', 'ois_1y', 'ois_2y', 'stoxx50']
 SURVEY = ['month', 'wave', 'area', 'group', 'respondents', 'income_mean', 'income_median', 'income_up', 'income_down', 'income_same', 'inflation_mean', 'inflation_median',
           'spending_mean', 'spending_median', 'spending_past_mean', 'spending_past_median']
-TABLES = dict(events=(EVENTS, 1), quarterly=(QUARTERLY, 1), survey_aggregate=(SURVEY, 4))
+INTERVALS = ['up_8', 'up_4_8', 'up_2_4', 'up_0_2', 'down_0_2', 'down_2_4', 'down_4_8', 'down_8']
+MICRODATA = ['month', 'wave', 'area', 'group', 'respondents', 'income_mean', 'income_zero', 'distributions', 'one_interval'] + INTERVALS
+TABLES = dict(events=(EVENTS, 1), quarterly=(QUARTERLY, 1), survey_aggregate=(SURVEY, 4), survey_microdata=(MICRODATA, 4))
 WINDOW = dict(ois_1m='OIS_1M', ois_3m='OIS_3M', ois_6m='OIS_6M', ois_1y='OIS_1Y', ois_2y='OIS_2Y', de_2y='DE2Y', stoxx50='STOXX50E')
 WINDOW_2019 = dict(ois_3m_2019='OIS_3M', ois_1y_2019='OIS_1Y', ois_2y_2019='OIS_2Y', de_2y_2019='DE2Y', stoxx50_2019='STOXX50')
 ACCOUNTS = dict(consumption=('P31_S14_S15', 'CLV20_MEUR'), consumption_nominal=('P31_S14_S15', 'CP_MEUR'), gdp=('B1GQ', 'CLV20_MEUR'), gdp_nominal=('B1GQ', 'CP_MEUR'))
@@ -37,6 +40,10 @@ ANSWERS = dict(respondents=('C3220', 'NUM_VAR', 'UN'), income_mean=('C3220', 'NU
 AREAS = dict(Z17='EA6', Z18='EA11', BE='BE', DE='DE', ES='ES', FR='FR', IT='IT', NL='NL')
 ESTR_SPREAD = 0.085
 ESTR_START = '2019Q4'
+SURVEY_PAGE = 'https://www.ecb.europa.eu/stats/ecb_surveys/consumer_exp_survey/html/data_methodological.en.html'
+SIX = ['BE', 'DE', 'ES', 'FR', 'IT', 'NL']
+ANSWERED = ['a0030', 'b7040_quintile', 'wgt', 'c3220'] + ['c3250_%d' % j for j in range(1, 9)] + ['c3251_%d' % j for j in range(1, 11)]
+TAILS = (0.02, 0.98)
 
 
 def sha256(path):
@@ -194,9 +201,7 @@ def collect(mode=None):
         man[name] = dict(source=name, file=file, retrieved=now, note=note(new), bytes=os.path.getsize(new), sha256=digest, url=url)
         files[name] = new
         changed.append(name)
-    if changed:
-        write_csv(path, MANIFEST, [man[k] for k in SOURCES])
-    return files, changed, [man[k] for k in SOURCES]
+    return files, changed, man
 
 
 def series(path, by):
@@ -324,20 +329,100 @@ def survey_table(files):
     return rows
 
 
+def month_of_wave(wave):
+    return '%d-%02d' % (2020 + (wave - 1) // 12, (wave - 1) % 12 + 1)
+
+
+def read_microdata(path):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        rows = csv.reader(f)
+        col = {c.strip().lower(): j for j, c in enumerate(next(rows))}
+        if any(c not in col for c in ANSWERED):
+            return None
+        keep = [col[c] for c in ANSWERED]
+        country, values = [], array('d')
+        for r in rows:
+            country.append(r[col['a0020']])
+            values.extend(float(r[j]) if r[j] != '' else math.nan for j in keep)
+    return np.array(country), np.frombuffer(values).reshape(len(country), len(keep))
+
+
+def weighted_quantile(x, w, q):
+    order = np.argsort(x, kind='stable')
+    share = np.cumsum(w[order]) / np.sum(w[order])
+    return x[order][min(np.searchsorted(share, q, side='left'), x.size - 1)]
+
+
+def total(a):
+    return math.fsum(a.tolist())
+
+
+def microdata_rows(country, v):
+    wave, quintile, w, x = v[:, 0], v[:, 1], v[:, 2], v[:, 3]
+    old, new = v[:, 4:12], v[:, 12:22]
+    recent = ~np.isnan(new).any(1)
+    p = np.where(recent[:, None], np.column_stack([new[:, 0] + new[:, 1], new[:, 2:8], new[:, 8] + new[:, 9]]), old)
+    valid = np.abs(p.sum(1) - 100.0) < 1e-6
+    single = np.where(recent, np.nan_to_num(new).max(1), np.nan_to_num(old).max(1)) >= 100.0
+    answered = ~np.isnan(x)
+    trimmed = x.copy()
+    for t in np.unique(wave):
+        for c in np.unique(country[wave == t]):
+            cell = (wave == t) & (country == c) & answered
+            trimmed[cell] = np.clip(x[cell], weighted_quantile(x[cell], w[cell], TAILS[0]), weighted_quantile(x[cell], w[cell], TAILS[1]))
+    rows = []
+    for t in np.unique(wave):
+        for area, members in [('EA6', np.isin(country, SIX)), ('EA11', np.ones(country.size, bool))]:
+            if area == 'EA11' and np.unique(country[wave == t]).size < 11:
+                continue
+            for g in range(6):
+                m = (wave == t) & members & answered & ((quintile == g) if g else True)
+                d = m & valid
+                row = dict(month=month_of_wave(int(t)), wave=int(t), area=area, group='q%d' % g if g else 'all', respondents=int(m.sum()), distributions=int(d.sum()),
+                           income_mean=total(trimmed[m] * w[m]) / total(w[m]), income_zero=total(w[m & (x == 0.0)]) / total(w[m]), one_interval=total(w[d & single]) / total(w[d]))
+                row.update({k: total(p[d, j] * w[d]) / total(w[d]) for j, k in enumerate(INTERVALS)})
+                rows.append(row)
+    return rows
+
+
+def microdata_table(man, mode, changed, now):
+    rows = []
+    for path in sorted(glob.glob(os.path.join(RAW, 'ces', '*.csv'))):
+        read = read_microdata(path)
+        if read is None:
+            continue
+        name, digest = os.path.basename(path), sha256(path)
+        if name not in man or (man[name]['sha256'] != digest and mode == 'update'):
+            waves_read = np.unique(read[1][:, 0])
+            man[name] = dict(source=name, file=name, retrieved=now, note='waves %d to %d, %d rows' % (waves_read[0], waves_read[-1], read[0].size), bytes=os.path.getsize(path), sha256=digest, url=SURVEY_PAGE)
+            changed.append(name)
+        elif man[name]['sha256'] != digest:
+            raise SystemExit('%s differs from the file recorded in data/manifest.csv: run with --update to adopt it' % path)
+        rows += microdata_rows(*read)
+    order = dict(EA6=0, EA11=1)
+    return sorted(rows, key=lambda r: (order[r['area']], r['group'], r['wave']))
+
+
 def build(mode=None):
+    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     files, changed, man = collect(mode)
     events, covered = events_table(files)
-    rows = dict(events=events, quarterly=quarterly_table(files, events, covered), survey_aggregate=survey_table(files))
+    rows = dict(events=events, quarterly=quarterly_table(files, events, covered), survey_aggregate=survey_table(files), survey_microdata=microdata_table(man, mode, changed, now))
+    if changed:
+        write_csv(os.path.join(OUT, 'manifest.csv'), MANIFEST, [man[k] for k in SOURCES] + [man[k] for k in sorted(man) if k not in SOURCES])
+    man = [man[k] for k in SOURCES] + [man[k] for k in sorted(man) if k not in SOURCES]
     revisions = {}
     for name, (fields, key) in TABLES.items():
         path = os.path.join(OUT, name + '.csv')
+        if not rows[name]:
+            continue
         before = open(path, encoding='utf-8').read().splitlines() if os.path.exists(path) else None
         write_csv(path, fields, rows[name])
         after = open(path, encoding='utf-8').read().splitlines()
         if before is not None and before != after:
             a, b = ({tuple(line.split(',')[:key]): line for line in lines[1:]} for lines in (before, after))
             revisions[name] = dict(added=len(set(b) - set(a)), removed=len(set(a) - set(b)), revised=sum(a[k] != b[k] for k in set(a) & set(b)))
-    return dict(files=files, changed=changed, manifest=man, covered=covered, revisions=revisions)
+    return dict(files=files, changed=changed, manifest=man, covered=covered, revisions=revisions, built=[name for name in TABLES if rows[name]])
 
 
 def concentration(x):

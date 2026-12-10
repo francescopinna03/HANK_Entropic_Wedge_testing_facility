@@ -1,4 +1,4 @@
-import sys
+import os, sys
 import numpy as np
 from datetime import timedelta
 from data import *
@@ -13,7 +13,7 @@ out = build(MODE)
 
 print('sources | %d files under %s | %s' % (len(out['manifest']), RAW, 'new files: ' + ', '.join(out['changed']) if out['changed'] else 'all as recorded in data/manifest.csv'))
 for r in out['manifest']:
-    print('  %-12s %-24s %s %8d bytes  sha256 %s  %s' % (r['source'], r['file'], r['retrieved'][:10], int(r['bytes']), r['sha256'][:12], r['note']))
+    print('  %-12s %-32s %s %9d bytes  sha256 %s  %s' % (r['source'] if r['source'] in SOURCES else 'microdata', r['file'], r['retrieved'][:10], int(r['bytes']), r['sha256'][:12], r['note']))
 for name, rev in out['revisions'].items():
     print('  data/%s.csv differs from the previous file: %d rows added, %d removed, %d revised' % (name, rev['added'], rev['removed'], rev['revised']))
 
@@ -88,3 +88,23 @@ pick = lambda a, g: np.array([S['income_mean'][(area == a) & (group == g) & (mon
 print('survey | EA11 minus EA6 in the %d common months, %s to %s, mean gap by quintile: %s | correlation of monthly changes: %s'
       % (common.size, common[0], common[-1], ' '.join('%+.2f' % (pick('EA11', 'q%d' % j) - pick('EA6', 'q%d' % j)).mean() for j in range(1, 6)),
          ' '.join('%.2f' % np.corrcoef(np.diff(pick('EA11', 'q%d' % j)), np.diff(pick('EA6', 'q%d' % j)))[0, 1] for j in range(1, 6))))
+
+if 'survey_microdata' not in out['built']:
+    print('microdata | no monthly files of the survey under %s, data/survey_microdata.csv not rebuilt' % os.path.join(RAW, 'ces'))
+M = table('survey_microdata') if os.path.exists(os.path.join(OUT, 'survey_microdata.csv')) else None
+if M is not None:
+    marea, mgroup, mwave = np.array(M['area']), np.array(M['group']), M['wave']
+    published = {(a, g, w): v for a, g, w, v in zip(area, group, S['wave'], S['income_mean'])}
+    for a in ['EA6', 'EA11']:
+        cells = [(i, published[(a, mgroup[i], mwave[i])]) for i in np.flatnonzero(marea == a) if (a, mgroup[i], mwave[i]) in published]
+        gap = np.array([M['income_mean'][i] - v for i, v in cells])
+        differ = sorted(set(int(mwave[i]) for i, v in cells if round(M['income_mean'][i], 1) != v))
+        print('microdata | %s, waves %d to %d | income_mean against the published mean: %d of %d cells equal after rounding, largest gap %.2f, waves that differ: %s'
+              % (a, mwave[marea == a].min(), mwave[marea == a].max(), len(cells) - sum(round(M['income_mean'][i], 1) != v for i, v in cells), len(cells), np.abs(gap).max(), ', '.join(map(str, differ)) or 'none'))
+    whole = (marea == 'EA6') & (mgroup == 'all')
+    parts = [whole & (mwave < SCHEME_WAVE), whole & (mwave >= SCHEME_WAVE)]
+    print('microdata | EA6 before and from wave %d | distributions that sum to 100 over respondents %s | all on one interval %s | point forecast equal to zero %s | probability of a rise of 8 percent or more %s, of a fall of 8 percent or more %s'
+          % (SCHEME_WAVE, ' '.join('%.2f' % (M['distributions'][m] / M['respondents'][m]).mean() for m in parts), ' '.join('%.2f' % M['one_interval'][m].mean() for m in parts),
+             ' '.join('%.2f' % M['income_zero'][m].mean() for m in parts), ' '.join('%.1f' % M['up_8'][m].mean() for m in parts), ' '.join('%.1f' % M['down_8'][m].mean() for m in parts)))
+    print('microdata | EA6 at waves %d and %d | probability of a rise of 8 percent or more %s | of a fall of 8 percent or more %s'
+          % (SCHEME_WAVE - 1, SCHEME_WAVE, ' '.join('%.1f' % M['up_8'][whole & (mwave == t)][0] for t in (SCHEME_WAVE - 1, SCHEME_WAVE)), ' '.join('%.1f' % M['down_8'][whole & (mwave == t)][0] for t in (SCHEME_WAVE - 1, SCHEME_WAVE))))
