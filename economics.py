@@ -60,6 +60,103 @@ if '--incidence' in sys.argv:
     json.dump(results, open(OUT, 'w'), indent=1)
     sys.exit(0)
 
+if '--survey' in sys.argv:
+    from itertools import product
+    from scipy.optimize import least_squares
+    from data import table
+    AREA, FIRST, SKIP, HORIZON, EDGE, OWN, OUT = 'EA11', 31, [40], 4, 0.08, 40, 'results_survey.json'
+    NAMES = dict(all='all households', l0='without sufficient liquidity', l1='with sufficient liquidity')
+    ss = steady_state()
+    end = ss['mu_end']
+    states = dict(all=end.sum(0), l0=end[0] / end[0].sum(), l1=end[1:].sum(0) / end[1:].sum())
+    ratio = Y[None, :] / Y[:, None]
+    fall, rise = ratio <= 1.0 - EDGE, ratio >= 1.0 + EDGE
+    years = lambda D: float(2.0 * norm.ppf(0.9) ** 2 / (4.0 * D))
+    binary = lambda a, b: float(a * np.log(a / b) + (1.0 - a) * np.log((1.0 - a) / (1.0 - b)))
+
+    def matrix(risk, mean):
+        return tilted_Pi(np.full(NA, risk), np.full(NA, mean))[0]
+
+    def tails(Q, w):
+        Qh = np.linalg.matrix_power(Q, HORIZON)
+        return np.array([100.0 * w @ (Qh * fall).sum(1), 100.0 * w @ (Qh * rise).sum(1)])
+
+    def entropy(Q, w):
+        return float(w @ np.sum(np.where(Q > 0.0, Q * np.log(np.where(Q > 0.0, Q, 1.0) / PI0), 0.0), axis=1))
+
+    def coordinates(down, up, down_base, up_base):
+        odds = (up / up_base) / (down / down_base)
+        mean = (odds - 1.0) / (odds + 1.0)
+        return float((down / down_base) / (1.0 - mean) - 1.0), float(mean)
+
+    M, L = table('survey_microdata'), table('survey_labour')
+    area, group, wave = np.array(M['area']), np.array(M['group']), M['wave']
+    res = dict(calibration=CALIBRATION, area=AREA, first_wave=FIRST, skipped=SKIP, limit_share=float(end[0].sum()), groups={}, labour={})
+    print('%s | households at the borrowing limit %.3f | survey %s from wave %d without %s' % (CALIBRATION, res['limit_share'], AREA, FIRST, SKIP))
+    for g in ['all', 'l0', 'l1']:
+        m = (area == AREA) & (group == g) & (wave >= FIRST) & ~np.isin(wave, SKIP)
+        stated = np.array([M['down_8'][m].mean(), M['up_8'][m].mean()])
+        w = states[g]
+        fit = least_squares(lambda x: tails(matrix(x[0], x[1]), w) - stated, [0.0, 0.0], bounds=([-0.99, -0.99], [2.0, 0.99]), xtol=1e-14, ftol=1e-14, gtol=1e-14)
+        risk, mean = fit.x
+        D = entropy(matrix(risk, mean), w)
+        res['groups'][g] = dict(waves=int(m.sum()), share=float(M['share'][m].mean()), stated=stated.tolist(), reference=tails(PI0, w).tolist(), risk=float(risk), mean=float(mean), residual=float(np.abs(fit.fun).max()),
+                                entropy=D, quadratic=float(0.5 * w @ (1.0 - np.diag(PI0)) * (risk ** 2 + mean ** 2)), household_years=years(D))
+        print('%-28s | share in the survey %.3f | fall and rise of %d percent or more over a year: reference %.1f %.1f, stated %.1f %.1f | to coincide: all changes of state times %.2f, rises times %.2f, falls times %.2f | relative entropy %.4f per household and quarter (quadratic %.4f) | %.0f household-years'
+              % (NAMES[g], res['groups'][g]['share'], round(100 * EDGE), *res['groups'][g]['reference'], *stated, 1.0 + risk, 1.0 + mean, 1.0 - mean, D, res['groups'][g]['quadratic'], years(D)))
+    paths = np.array(list(product(range(NZ), repeat=4)))
+    income = Y[paths].sum(1)
+    past = states['all'][paths[:, 0]] * PI0[paths[:, 0], paths[:, 1]] * PI0[paths[:, 1], paths[:, 2]] * PI0[paths[:, 2], paths[:, 3]]
+
+    def annual(Q):
+        out = np.zeros(2)
+        for z in range(NZ):
+            here = paths[:, 3] == z
+            ahead = Q[z, paths[:, 0]] * Q[paths[:, 0], paths[:, 1]] * Q[paths[:, 1], paths[:, 2]] * Q[paths[:, 2], paths[:, 3]]
+            growth = income[None, :] / income[here][:, None]
+            mass = past[here][:, None] * ahead[None, :]
+            out += 100.0 * np.array([mass[growth <= 1.0 - EDGE].sum(), mass[growth >= 1.0 + EDGE].sum()])
+        return out
+
+    res['annual'] = dict(reference=annual(PI0).tolist(), no_change=annual(np.eye(NZ)).tolist())
+    print('income of the next four quarters over the last four, all households | reference %.1f %.1f | with no change of state expected %.1f %.1f | stated %.1f %.1f'
+          % (*res['annual']['reference'], *res['annual']['no_change'], *res['groups']['all']['stated']))
+    larea, lgroup, lwave = np.array(L['area']), np.array(L['group']), L['wave']
+    use = (larea == AREA) & (lwave >= FIRST) & ~np.isnan(L['loss_stated']) & ~np.isnan(L['loss_within_3']) & ~np.isnan(L['finding_within_3'])
+    rate = {g: {k: float(L[k][use & (lgroup == g)].mean()) / 100.0 for k in ['unemployment', 'loss_stated', 'finding_stated', 'loss_3', 'loss_within_3', 'exit_within_3', 'finding_3', 'finding_within_3']} for g in NAMES}
+    res['labour'] = dict(waves=sorted(int(t) for t in lwave[use & (lgroup == 'all')]), groups={})
+    print('employment and unemployment over three months, %s, %d quarterly waves from %d to %d' % (AREA, len(res['labour']['waves']), res['labour']['waves'][0], res['labour']['waves'][-1]))
+    for g in NAMES:
+        r, a = rate[g], rate['all']
+        out = dict(r)
+        for name, down, up in [('within', 'loss_within_3', 'finding_within_3'), ('after', 'loss_3', 'finding_3')]:
+            risk, mean = coordinates(r[down], r[up], a[down], a[up])
+            D = (1.0 - r['unemployment']) * binary(r[down], a[down]) + r['unemployment'] * binary(r[up], a[up])
+            out['common_' + name] = dict(risk=risk, mean=mean, entropy=D, household_years=years(D) if D > 0.0 else None)
+        for name, down in [('stated', 'loss_within_3'), ('stated_wide', 'exit_within_3')]:
+            risk, mean = coordinates(r['loss_stated'], r['finding_stated'], r[down], r['finding_within_3'])
+            D = (1.0 - r['unemployment']) * binary(r[down], r['loss_stated']) + r['unemployment'] * binary(r['finding_within_3'], r['finding_stated'])
+            out[name] = dict(risk=risk, mean=mean, entropy=D, detection_error=float(norm.cdf(-np.sqrt(OWN * D / 2.0))))
+        res['labour']['groups'][g] = out
+        c = out['common_within']
+        print('%-28s | unemployed in the labour force %.1f | job loss within three months: stated %.1f, unemployed %.2f, unemployed or out of the labour force %.2f | job finding within three months: stated %.1f, employed %.1f'
+              % (NAMES[g], 100 * r['unemployment'], 100 * r['loss_stated'], 100 * r['loss_within_3'], 100 * r['exit_within_3'], 100 * r['finding_stated'], 100 * r['finding_within_3']))
+        if g != 'all':
+            print('%-28s | realised against a process common to all households: all changes of state times %.2f, rises times %.2f, falls times %.2f | relative entropy %.4f per household and quarter | %.0f household-years'
+                  % ('', 1.0 + c['risk'], 1.0 + c['mean'], 1.0 - c['mean'], c['entropy'], c['household_years']))
+        for name, label in [('stated', 'stated against realised'), ('stated_wide', 'stated against realised with the exits from the labour force')]:
+            q = out[name]
+            print('%-28s | %s: all changes of state times %.2f, rises times %.2f, falls times %.2f | relative entropy %.4f per household and quarter | detection error with %d quarters of one household %.2f'
+                  % ('', label, 1.0 + q['risk'], 1.0 + q['mean'], 1.0 - q['mean'], q['entropy'], OWN, q['detection_error']))
+    pairs = dict(reference_income={g: res['groups'][g]['reference'] for g in NAMES}, stated_income={g: res['groups'][g]['stated'] for g in NAMES},
+                 stated_employment={g: [rate[g]['loss_stated'], rate[g]['finding_stated']] for g in NAMES}, realised_employment={g: [rate[g]['loss_within_3'], rate[g]['finding_within_3']] for g in NAMES})
+    res['relative'] = {k: {g: coordinates(*v[g], *v['all']) for g in ['l0', 'l1']} for k, v in pairs.items()}
+    print('each group against all households, change of risk and of expected income growth')
+    for k, v in res['relative'].items():
+        print('%-28s | without sufficient liquidity %+.2f %+.2f | with sufficient liquidity %+.2f %+.2f' % (k.replace('_', ', '), *v['l0'], *v['l1']))
+    json.dump(res, open(OUT, 'w'), indent=1)
+    sys.exit(0)
+
 ss = steady_state()
 mu, c, mu_end = ss['mu'], ss['c'], ss['mu_end']
 out = {}

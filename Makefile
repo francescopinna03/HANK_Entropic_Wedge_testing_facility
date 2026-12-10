@@ -36,6 +36,9 @@ results_incidence.json: model.py exact.py economics.py
 	HANK_CALIBRATION=tariff $(PY) economics.py --incidence
 	HANK_CALIBRATION=tariff_low $(PY) economics.py --incidence
 
+results_survey.json: model.py economics.py data.py data/survey_microdata.csv data/survey_labour.csv
+	HANK_CALIBRATION=liquid $(PY) economics.py --survey
+
 figs/F4_risoluzione.pdf: results.json results_micro.json figures.py plotstyle.py
 	$(PY) figures.py
 
