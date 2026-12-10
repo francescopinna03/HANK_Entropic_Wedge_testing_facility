@@ -108,3 +108,24 @@ if M is not None:
              ' '.join('%.2f' % M['income_zero'][m].mean() for m in parts), ' '.join('%.1f' % M['up_8'][m].mean() for m in parts), ' '.join('%.1f' % M['down_8'][m].mean() for m in parts)))
     print('microdata | EA6 at waves %d and %d | probability of a rise of 8 percent or more %s | of a fall of 8 percent or more %s'
           % (SCHEME_WAVE - 1, SCHEME_WAVE, ' '.join('%.1f' % M['up_8'][whole & (mwave == t)][0] for t in (SCHEME_WAVE - 1, SCHEME_WAVE)), ' '.join('%.1f' % M['down_8'][whole & (mwave == t)][0] for t in (SCHEME_WAVE - 1, SCHEME_WAVE))))
+    liquid = [(marea == 'EA11') & (mgroup == g) & (mwave >= SCHEME_WAVE) for g in ('l0', 'l1')]
+    print('microdata | EA11 from wave %d, without and with sufficient liquidity | weighted share of respondents %s | distributions that sum to 100, smallest number in a wave %s | probability of a rise of 8 percent or more %s, of a fall of 8 percent or more %s'
+          % (SCHEME_WAVE, ' '.join('%.3f' % M['share'][m].mean() for m in liquid), ' '.join('%d' % M['distributions'][m].min() for m in liquid),
+             ' '.join('%.1f' % M['up_8'][m].mean() for m in liquid), ' '.join('%.1f' % M['down_8'][m].mean() for m in liquid)))
+
+if 'survey_labour' not in out['built']:
+    print('labour | no monthly files of the survey under %s, data/survey_labour.csv not rebuilt' % os.path.join(RAW, 'ces'))
+L = table('survey_labour') if os.path.exists(os.path.join(OUT, 'survey_labour.csv')) else None
+if L is not None:
+    larea, lgroup, lwave = np.array(L['area']), np.array(L['group']), L['wave']
+    whole = (larea == 'EA11') & (lgroup == 'all')
+    asked = whole & ~np.isnan(L['loss_stated'])
+    print('labour | EA11, employment status in %d waves from %d to %d | stated probabilities in %s | respondents by wave: employed %d to %d, unemployed %d to %d'
+          % (whole.sum(), lwave[whole].min(), lwave[whole].max(), '%d waves from %d to %d' % (asked.sum(), lwave[asked].min(), lwave[asked].max()) if asked.any() else 'no wave',
+             L['employed'][whole].min(), L['employed'][whole].max(), L['unemployed'][whole].min(), L['unemployed'][whole].max()))
+    for g, name in [('all', 'all respondents'), ('l0', 'without sufficient liquidity'), ('l1', 'with sufficient liquidity')]:
+        m = (larea == 'EA11') & (lgroup == g) & (lwave >= SCHEME_WAVE) & ~np.isnan(L['loss_stated']) & ~np.isnan(L['loss_within_3']) & ~np.isnan(L['finding_within_3'])
+        if m.any():
+            print('labour | EA11 %s, mean over %d quarterly waves from wave %d | unemployed in the labour force %.1f | job loss within 3 months: stated %.1f, unemployed in one of the 3 following waves %.2f, unemployed or out of the labour force without being retired %.2f, unemployed 3 waves later %.2f | job finding within 3 months: stated %.1f, employed in one of the 3 following waves %.1f, employed 3 waves later %.1f'
+                  % (name, m.sum(), SCHEME_WAVE, L['unemployment'][m].mean(), L['loss_stated'][m].mean(), L['loss_within_3'][m].mean(), L['exit_within_3'][m].mean(), L['loss_3'][m].mean(), L['finding_stated'][m].mean(),
+                     L['finding_within_3'][m].mean(), L['finding_3'][m].mean()))

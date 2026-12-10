@@ -28,8 +28,10 @@ QUARTERLY = ['quarter', 'consumption', 'consumption_nominal', 'gdp', 'gdp_nomina
 SURVEY = ['month', 'wave', 'area', 'group', 'respondents', 'income_mean', 'income_median', 'income_up', 'income_down', 'income_same', 'inflation_mean', 'inflation_median',
           'spending_mean', 'spending_median', 'spending_past_mean', 'spending_past_median']
 INTERVALS = ['up_8', 'up_4_8', 'up_2_4', 'up_0_2', 'down_0_2', 'down_2_4', 'down_4_8', 'down_8']
-MICRODATA = ['month', 'wave', 'area', 'group', 'respondents', 'income_mean', 'income_zero', 'distributions', 'one_interval'] + INTERVALS
-TABLES = dict(events=(EVENTS, 1), quarterly=(QUARTERLY, 1), survey_aggregate=(SURVEY, 4), survey_microdata=(MICRODATA, 4))
+MICRODATA = ['month', 'wave', 'area', 'group', 'respondents', 'income_mean', 'income_zero', 'distributions', 'one_interval'] + INTERVALS + ['share']
+LABOUR = ['month', 'wave', 'area', 'group', 'employed', 'unemployed', 'unemployment', 'loss_stated', 'finding_stated', 'loss_1', 'loss_1_seen', 'finding_1', 'finding_1_seen',
+          'loss_3', 'loss_3_seen', 'loss_within_3', 'loss_within_3_seen', 'finding_3', 'finding_3_seen', 'exit_within_3', 'finding_within_3', 'finding_within_3_seen']
+TABLES = dict(events=(EVENTS, 1), quarterly=(QUARTERLY, 1), survey_aggregate=(SURVEY, 4), survey_microdata=(MICRODATA, 4), survey_labour=(LABOUR, 4))
 WINDOW = dict(ois_1m='OIS_1M', ois_3m='OIS_3M', ois_6m='OIS_6M', ois_1y='OIS_1Y', ois_2y='OIS_2Y', de_2y='DE2Y', stoxx50='STOXX50E')
 WINDOW_2019 = dict(ois_3m_2019='OIS_3M', ois_1y_2019='OIS_1Y', ois_2y_2019='OIS_2Y', de_2y_2019='DE2Y', stoxx50_2019='STOXX50')
 ACCOUNTS = dict(consumption=('P31_S14_S15', 'CLV20_MEUR'), consumption_nominal=('P31_S14_S15', 'CP_MEUR'), gdp=('B1GQ', 'CLV20_MEUR'), gdp_nominal=('B1GQ', 'CP_MEUR'))
@@ -42,7 +44,10 @@ ESTR_SPREAD = 0.085
 ESTR_START = '2019Q4'
 SURVEY_PAGE = 'https://www.ecb.europa.eu/stats/ecb_surveys/consumer_exp_survey/html/data_methodological.en.html'
 SIX = ['BE', 'DE', 'ES', 'FR', 'IT', 'NL']
-ANSWERED = ['a0030', 'b7040_quintile', 'wgt', 'c3220'] + ['c3250_%d' % j for j in range(1, 9)] + ['c3251_%d' % j for j in range(1, 11)]
+ANSWERED = ['a0030', 'b7040_quintile', 'wgt', 'c3220'] + ['c3250_%d' % j for j in range(1, 9)] + ['c3251_%d' % j for j in range(1, 11)] + ['c7010']
+FOLLOWED = ['a0030', 'wgt_q', 'emp_status_q', 'q2352', 'q2302']
+GROUPS = ['all', 'q1', 'q2', 'q3', 'q4', 'q5', 'l0', 'l1']
+WITHOUT_WORK = (2, 4)
 TAILS = (0.02, 0.98)
 
 
@@ -337,14 +342,16 @@ def read_microdata(path):
     with open(path, newline='', encoding='utf-8-sig') as f:
         rows = csv.reader(f)
         col = {c.strip().lower(): j for j, c in enumerate(next(rows))}
-        if any(c not in col for c in ANSWERED):
+        fields = next((names for names in (ANSWERED, FOLLOWED) if all(c in col for c in names)), None)
+        if fields is None:
             return None
-        keep = [col[c] for c in ANSWERED]
-        country, values = [], array('d')
+        keep = [col[c] for c in fields] + ([col.get('emp_status')] if fields is ANSWERED else [])
+        who, country, values = [], [], array('d')
         for r in rows:
+            who.append(r[col['a0010']])
             country.append(r[col['a0020']])
-            values.extend(float(r[j]) if r[j] != '' else math.nan for j in keep)
-    return np.array(country), np.frombuffer(values).reshape(len(country), len(keep))
+            values.extend(float(r[j]) if j is not None and r[j] != '' else math.nan for j in keep)
+    return fields is FOLLOWED, who, np.array(country), np.frombuffer(values).reshape(len(who), len(keep))
 
 
 def weighted_quantile(x, w, q):
@@ -357,9 +364,13 @@ def total(a):
     return math.fsum(a.tolist())
 
 
+def member(g, quintile, liquid):
+    return True if g == 0 else quintile == g if g < 6 else liquid == g - 6
+
+
 def microdata_rows(country, v):
     wave, quintile, w, x = v[:, 0], v[:, 1], v[:, 2], v[:, 3]
-    old, new = v[:, 4:12], v[:, 12:22]
+    old, new, liquid = v[:, 4:12], v[:, 12:22], v[:, 22]
     recent = ~np.isnan(new).any(1)
     p = np.where(recent[:, None], np.column_stack([new[:, 0] + new[:, 1], new[:, 2:8], new[:, 8] + new[:, 9]]), old)
     valid = np.abs(p.sum(1) - 100.0) < 1e-6
@@ -375,39 +386,107 @@ def microdata_rows(country, v):
         for area, members in [('EA6', np.isin(country, SIX)), ('EA11', np.ones(country.size, bool))]:
             if area == 'EA11' and np.unique(country[wave == t]).size < 11:
                 continue
-            for g in range(6):
-                m = (wave == t) & members & answered & ((quintile == g) if g else True)
+            whole = (wave == t) & members & answered
+            for g, name in enumerate(GROUPS):
+                m = whole & member(g, quintile, liquid)
                 d = m & valid
-                row = dict(month=month_of_wave(int(t)), wave=int(t), area=area, group='q%d' % g if g else 'all', respondents=int(m.sum()), distributions=int(d.sum()),
+                row = dict(month=month_of_wave(int(t)), wave=int(t), area=area, group=name, respondents=int(m.sum()), distributions=int(d.sum()), share=total(w[m]) / total(w[whole]),
                            income_mean=total(trimmed[m] * w[m]) / total(w[m]), income_zero=total(w[m & (x == 0.0)]) / total(w[m]), one_interval=total(w[d & single]) / total(w[d]))
                 row.update({k: total(p[d, j] * w[d]) / total(w[d]) for j, k in enumerate(INTERVALS)})
                 rows.append(row)
     return rows
 
 
-def microdata_table(man, mode, changed, now):
+def average(x, w, m):
+    m = m & ~np.isnan(x)
+    return total(x[m] * w[m]) / total(w[m]) if m.any() else None
+
+
+def labour_rows(monthly, followed):
+    index = {}
+    for who, country, v in monthly + followed:
+        for i in who:
+            index.setdefault(i, len(index))
+    span = int(max(v[:, 0].max() for who, country, v in monthly + followed)) + 4
+    status = np.zeros((len(index), span), np.int8)
+    quintile = np.zeros((len(index), span), np.int8)
+    liquid = np.full((len(index), span), -1, np.int8)
+    nation = np.empty(len(index), 'U2')
+    parts = []
+    for who, country, v in monthly:
+        n, t = np.array([index[i] for i in who]), v[:, 0].astype(int)
+        nation[n] = country
+        quintile[n, t] = np.nan_to_num(v[:, 1])
+        liquid[n, t] = np.nan_to_num(v[:, 3], nan=-1.0)
+        known = ~np.isnan(v[:, 4])
+        parts.append((n[known], t[known], v[known, 4], v[known, 2], np.full(known.sum(), np.nan), np.full(known.sum(), np.nan)))
+    for who, country, v in followed:
+        n, t = np.array([index[i] for i in who]), v[:, 0].astype(int)
+        nation[n] = country
+        known = ~np.isnan(v[:, 2])
+        stated = np.where(v[:, 3:5] < 0.0, np.nan, v[:, 3:5])
+        parts.append((n[known], t[known], v[known, 2], v[known, 1], stated[known, 0], stated[known, 1]))
+    who, wave, state, weight, loss, finding = (np.concatenate([part[j] for part in parts]) for j in range(6))
+    status[who, wave] = state
     rows = []
+    for t in np.unique(wave):
+        at = np.flatnonzero(wave == t)
+        n, s, w = who[at], state[at], weight[at]
+        after = [status[n, t + k] for k in (1, 2, 3)]
+        home = nation[n]
+        for area, members in [('EA6', np.isin(home, SIX)), ('EA11', np.ones(at.size, bool))]:
+            if area == 'EA11' and np.unique(home).size < 11:
+                continue
+            for g, name in enumerate(GROUPS):
+                m = members & member(g, quintile[n, t], liquid[n, t])
+                e, u = m & (s == 1), m & (s == 2)
+                if not (e | u).any():
+                    continue
+                row = dict(month=month_of_wave(int(t)), wave=int(t), area=area, group=name, employed=int(e.sum()), unemployed=int(u.sum()), unemployment=100.0 * total(w[u]) / total(w[e | u]),
+                           loss_stated=average(loss[at], w, e), finding_stated=average(finding[at], w, u))
+                seen = [a > 0 for a in after]
+                every = seen[0] & seen[1] & seen[2]
+                cases = [('loss_1', e & seen[0], after[0] == 2), ('finding_1', u & seen[0], after[0] == 1), ('loss_3', e & seen[2], after[2] == 2),
+                         ('loss_within_3', e & every, (after[0] == 2) | (after[1] == 2) | (after[2] == 2)), ('finding_3', u & seen[2], after[2] == 1),
+                         ('exit_within_3', e & every, np.isin(after[0], WITHOUT_WORK) | np.isin(after[1], WITHOUT_WORK) | np.isin(after[2], WITHOUT_WORK)),
+                         ('finding_within_3', u & every, (after[0] == 1) | (after[1] == 1) | (after[2] == 1))]
+                for k, base, hit in cases:
+                    row[k + '_seen'] = int(base.sum())
+                    row[k] = 100.0 * total(w[base & hit]) / total(w[base]) if base.any() else None
+                rows.append(row)
+    return rows
+
+
+def microdata_table(man, mode, changed, now):
+    rows, monthly, followed = [], [], []
     for path in sorted(glob.glob(os.path.join(RAW, 'ces', '*.csv'))):
+        name, digest = os.path.basename(path), sha256(path)
+        if name in man and man[name]['sha256'] != digest and mode != 'update':
+            raise SystemExit('%s differs from the file recorded in data/manifest.csv: run with --update to adopt it' % path)
         read = read_microdata(path)
         if read is None:
             continue
-        name, digest = os.path.basename(path), sha256(path)
-        if name not in man or (man[name]['sha256'] != digest and mode == 'update'):
-            waves_read = np.unique(read[1][:, 0])
-            man[name] = dict(source=name, file=name, retrieved=now, note='waves %d to %d, %d rows' % (waves_read[0], waves_read[-1], read[0].size), bytes=os.path.getsize(path), sha256=digest, url=SURVEY_PAGE)
+        quarterly, who, country, v = read
+        if name not in man or man[name]['sha256'] != digest:
+            waves_read = np.unique(v[:, 0])
+            man[name] = dict(source=name, file=name, retrieved=now, note='waves %d to %d, %d rows' % (waves_read[0], waves_read[-1], len(who)), bytes=os.path.getsize(path), sha256=digest, url=SURVEY_PAGE)
             changed.append(name)
-        elif man[name]['sha256'] != digest:
-            raise SystemExit('%s differs from the file recorded in data/manifest.csv: run with --update to adopt it' % path)
-        rows += microdata_rows(*read)
+        if quarterly:
+            followed.append((who, country, v))
+        else:
+            rows += microdata_rows(country, v)
+            monthly.append((who, country, v[:, [0, 1, 2, 22, 23]]))
     order = dict(EA6=0, EA11=1)
-    return sorted(rows, key=lambda r: (order[r['area']], r['group'], r['wave']))
+    key = lambda r: (order[r['area']], r['group'], r['wave'])
+    return sorted(rows, key=key), sorted(labour_rows(monthly, followed), key=key) if monthly else []
 
 
 def build(mode=None):
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     files, changed, man = collect(mode)
     events, covered = events_table(files)
-    rows = dict(events=events, quarterly=quarterly_table(files, events, covered), survey_aggregate=survey_table(files), survey_microdata=microdata_table(man, mode, changed, now))
+    micro, labour = microdata_table(man, mode, changed, now)
+    rows = dict(events=events, quarterly=quarterly_table(files, events, covered), survey_aggregate=survey_table(files), survey_microdata=micro, survey_labour=labour)
     if changed:
         write_csv(os.path.join(OUT, 'manifest.csv'), MANIFEST, [man[k] for k in SOURCES] + [man[k] for k in sorted(man) if k not in SOURCES])
     man = [man[k] for k in SOURCES] + [man[k] for k in sorted(man) if k not in SOURCES]
