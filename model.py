@@ -193,6 +193,13 @@ def make_regions(mu_end, K): # partition the a'-grid into K wealth groups of (ap
     return masks, masses
 
 
+def liquidity_regions(mu_end, months=1.0):
+    low = AGRID - A_MIN < months / 3.0
+    low[0] = True
+    masks = np.array([low, ~low])
+    return masks, masks @ mu_end.sum(axis=1)
+
+
 def qbar(mu_end, masks):
     """Pinned prior: expected per-capita number of transitions originating
     in each region per period (eq. I.10 with dt = 1)."""
@@ -202,7 +209,7 @@ def qbar(mu_end, masks):
 
 
 # transition-path solver (nonlinear, anticipated paths)
-def solve_path(ss, dr_path, delta_paths, masks, extra_mask=None, Hb=12, dbeta_path=None, return_assets=False, return_kl=False, dx_path=None, return_consumption=False, drift_paths=None, expect=None): #dr_path: (T,) deviations of r_t; delta_paths: (K,T) regional tilts. Households at t=0 learn the whole path (perfect foresight)
+def solve_path(ss, dr_path, delta_paths, masks, extra_mask=None, Hb=12, dbeta_path=None, return_assets=False, return_kl=False, dx_path=None, return_consumption=False, drift_paths=None, expect=None, perceived_only=False): #dr_path: (T,) deviations of r_t; delta_paths: (K,T) regional tilts. Households at t=0 learn the whole path (perfect foresight)
     K = masks.shape[0]
     r_path = R_SS + np.asarray(dr_path)
     beta_path = BETA * (1.0 + (np.zeros(T) if dbeta_path is None else np.asarray(dbeta_path)))
@@ -231,6 +238,7 @@ def solve_path(ss, dr_path, delta_paths, masks, extra_mask=None, Hb=12, dbeta_pa
         c_next = cs[t]
     mu = ss['mu'].copy()
     mus = [None] * T
+    ends = [None] * T
     A_path = np.empty(T)
     C_path = np.empty(T)
     E_path = np.empty(T)
@@ -250,14 +258,15 @@ def solve_path(ss, dr_path, delta_paths, masks, extra_mask=None, Hb=12, dbeta_pa
         C_path[t] = np.sum(mu * cs[t])
         E_path[t] = np.sum(mu * Y[None, :])
         if t < T - 1 or return_kl:
-            mu_next, mu_end = forward_step(mu, gs[t], Pis[t])
+            mu_next, mu_end = forward_step(mu, gs[t], ss['Pi'] if perceived_only else Pis[t])
+            ends[t] = mu_end
             if return_kl:
                 kl += float(np.sum(mu_end[:, :, None] * Pis[t] * np.log(Pis[t] / PI0[None, :, :])))
             if t < T - 1:
                 mu = mu_next
     out = dC if extra_mask is None else np.concatenate([dC, dCb])
     if expect is not None:
-        out = np.concatenate([out, expectation_moments(ss, mus, Pis, expect, x_path)])
+        out = np.concatenate([out, expectation_moments(ss, mus, Pis, expect, x_path, gs, ends)])
     if return_consumption:
         return out, A_path, C_path, E_path
     if return_kl:
@@ -312,7 +321,46 @@ def income_forecast(Pis, t, h):
     return m1, np.sqrt(np.maximum(m2 - m1 ** 2, 0.0))
 
 
-def expectation_moments(ss, mus, Pis, expect, x_path):
+def stated_distribution(ss, Pis, gs, t, h):
+    at = lambda seq, j, rest: seq[t + j] if t + j < len(seq) else rest
+    F = at(Pis, h - 1, ss['Pi'])
+    states = np.arange(NZ)[None, :]
+    for j in range(h - 2, -1, -1):
+        idx, w = young_weights(at(gs, j + 1, ss['g']))
+        ahead = (1.0 - w)[:, :, None] * F[idx, states] + w[:, :, None] * F[idx + 1, states]
+        F = np.einsum('azx,axe->aze', at(Pis, j, ss['Pi']), ahead)
+    return F
+
+
+def stated_moments(ss, ends, Pis, gs, expect, x_path):
+    groups, He, h, edge = expect['groups'], expect['He'], expect['h'], expect['edge']
+    ratio = Y[None, :] / Y[:, None]
+
+    def levels(F, end, growth):
+        rise = (F * (ratio >= 1.0 + edge)[None, :, :]).sum(2)
+        fall = (F * (ratio <= 1.0 - edge)[None, :, :]).sum(2)
+        change = 100.0 * (growth * (F * ratio[None, :, :]).sum(2) - 1.0)
+        rows = []
+        for g in groups:
+            w = end * (g[:, None] if g.ndim == 1 else g)
+            rows.append([np.sum(w * rise) / w.sum(), np.sum(w * fall) / w.sum(), np.sum(w * change) / w.sum(), w.sum() / end.sum()])
+        return np.array(rows)
+
+    base = levels(stated_distribution(ss, [], [], 0, h), ss['mu_end'], 1.0)
+    path = np.empty((He, len(groups), 4))
+    for t in range(He):
+        growth = (x_path[t + h] if t + h < len(x_path) else 1.0) / x_path[t]
+        path[t] = levels(stated_distribution(ss, Pis, gs, t, h), ends[t], growth)
+    up, down = 100.0 * np.log(path[:, :, 0] / base[:, 0]), 100.0 * np.log(path[:, :, 1] / base[:, 1])
+    out = []
+    for k in range(len(groups)):
+        out += [0.5 * (up[:, k] + down[:, k]), 0.5 * (up[:, k] - down[:, k]), path[:, k, 2] - base[k, 2], 100.0 * (path[:, k, 3] - base[k, 3])]
+    return np.concatenate(out)
+
+
+def expectation_moments(ss, mus, Pis, expect, x_path, gs=None, ends=None):
+    if 'edge' in expect:
+        return stated_moments(ss, ends, Pis, gs, expect, x_path)
     groups, He, h = expect['groups'], expect['He'], expect['h']
     Pi_ss = tilted_Pi(np.zeros(NA))
     m1_ss, sd_ss = income_forecast([Pi_ss], 0, h)
