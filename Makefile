@@ -42,8 +42,11 @@ figs/F4_risoluzione.pdf: results.json results_micro.json figures.py plotstyle.py
 docs: all
 	cd docs && latexmk -pdf -interaction=nonstopmode nota_codice.tex appendice_numerica_toy.tex
 
+data:
+	$(PY) run_data.py
+
 clean:
 	rm -f *.npy results_hank*.json results_ge_*.json
 	rm -rf __pycache__
 
-.PHONY: all docs clean
+.PHONY: all docs data clean
