@@ -68,7 +68,8 @@ if '--survey' in sys.argv:
     NAMES = dict(all='all households', l0='without sufficient liquidity', l1='with sufficient liquidity')
     ss = steady_state()
     end = ss['mu_end']
-    states = dict(all=end.sum(0), l0=end[0] / end[0].sum(), l1=end[1:].sum(0) / end[1:].sum())
+    masks, shares = liquidity_regions(end)
+    states = dict(all=end.sum(0), l0=end[masks[0]].sum(0) / shares[0], l1=end[masks[1]].sum(0) / shares[1])
     ratio = Y[None, :] / Y[:, None]
     fall, rise = ratio <= 1.0 - EDGE, ratio >= 1.0 + EDGE
     years = lambda D: float(2.0 * norm.ppf(0.9) ** 2 / (4.0 * D))
@@ -91,8 +92,9 @@ if '--survey' in sys.argv:
 
     M, L = table('survey_microdata'), table('survey_labour')
     area, group, wave = np.array(M['area']), np.array(M['group']), M['wave']
-    res = dict(calibration=CALIBRATION, area=AREA, first_wave=FIRST, skipped=SKIP, limit_share=float(end[0].sum()), groups={}, labour={})
-    print('%s | households at the borrowing limit %.3f | survey %s from wave %d without %s' % (CALIBRATION, res['limit_share'], AREA, FIRST, SKIP))
+    res = dict(calibration=CALIBRATION, area=AREA, first_wave=FIRST, skipped=SKIP, liquidity_share=float(shares[0]), limit_share=float(end[0].sum()), near_limit_share=float(end[(AGRID > A_MIN) & (AGRID - A_MIN < 0.005)].sum()), groups={}, labour={})
+    print('%s | households with assets below one month of average income %.3f, at the borrowing limit %.3f, with positive assets below 0.5 percent of average quarterly income %.3f | survey %s from wave %d without %s'
+          % (CALIBRATION, res['liquidity_share'], res['limit_share'], res['near_limit_share'], AREA, FIRST, SKIP))
     for g in ['all', 'l0', 'l1']:
         m = (area == AREA) & (group == g) & (wave >= FIRST) & ~np.isin(wave, SKIP)
         stated = np.array([M['down_8'][m].mean(), M['up_8'][m].mean()])
@@ -154,6 +156,32 @@ if '--survey' in sys.argv:
     print('each group against all households, change of risk and of expected income growth')
     for k, v in res['relative'].items():
         print('%-28s | without sufficient liquidity %+.2f %+.2f | with sufficient liquidity %+.2f %+.2f' % (k.replace('_', ', '), *v['l0'], *v['l1']))
+    HE, STEP, LATER = 4, 1e-4, 3
+    path = DEC ** np.arange(T)
+    CHANGES = ['income risk, without liquidity', 'income risk, with liquidity', 'expected income growth, without liquidity', 'expected income growth, with liquidity']
+
+    def readings(regions, c, size, perceived_only=False):
+        d = np.zeros((2, 2, T))
+        d[c // 2, c % 2] = size * path
+        x = solve_path(ss, np.zeros(T), d[0], regions, drift_paths=d[1], expect=dict(groups=list(regions), He=HE, h=HORIZON, edge=EDGE), perceived_only=perceived_only)
+        return x[H:].reshape(2, 4, HE) / size
+
+    def approximation(regions, c):
+        linear = readings(regions, c, STEP)
+        exact = [readings(regions, c, size) for size in [AMP, -AMP]]
+        return [max(float(np.linalg.norm((x - linear)[:, rows]) / np.linalg.norm(x[:, rows])) for x in exact) for rows in [[0, 1], [2], [3]]]
+
+    res['responses'] = dict(decay=DEC, quarters=[0, LATER], changes=CHANGES, rows=['risk', 'expected income', 'point forecast', 'share'], known={}, perceived={}, approximation={})
+    print('stated probabilities in the model by liquidity, response in quarters 0 and %d to a change of 1 percent that decays by %d percent per quarter | readings of risk and of expected income in percent, point forecast and share of the group in points' % (LATER, round(100 * (1.0 - DEC))))
+    for c, change in enumerate(CHANGES):
+        for name, label, only in [('known', 'perceived and actual', False), ('perceived', 'perceived only', True)]:
+            x = 0.01 * readings(masks, c, STEP, only)[:, :, [0, LATER]]
+            res['responses'][name][change] = x.tolist()
+            print('%-42s | %-20s | %s' % (change if not only else '', label, ' | '.join('%s: risk %+.2f %+.2f, expected income %+.2f %+.2f, forecast %+.3f %+.3f, share %+.3f %+.3f' % (g, *x[j].ravel()) for j, g in enumerate(['without', 'with']))))
+    for name, label, regions in [('one_month', 'one month of average income', masks), ('limit', 'the borrowing limit', liquidity_regions(end, 0.0)[0])]:
+        res['responses']['approximation'][name] = {change: approximation(regions, c) for c, change in enumerate(CHANGES)}
+        print('error of the linear approximation for changes of %d percent in either direction, groups divided at %s | on the two readings, the point forecast and the share | %s'
+              % (round(100 * AMP), label, ' | '.join('%s %.2f %.2f %.2f' % (change, *res['responses']['approximation'][name][change]) for change in CHANGES)))
     json.dump(res, open(OUT, 'w'), indent=1)
     sys.exit(0)
 
