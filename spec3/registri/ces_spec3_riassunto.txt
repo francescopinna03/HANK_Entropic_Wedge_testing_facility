@@ -1,0 +1,200 @@
+CES DELLA BCE, PARTE DEL PROTOCOLLO "SPECIFICAZIONE 3": LIVELLI DEL RISCHIO PERCEPITO PER CELLA
+Solo livelli sull'insieme delle ondate: nessuna serie nel tempo viene calcolata, stampata o scritta. Nessun microdato esce dalla cartella.
+File mensili letti: 7 | righe 1374302 | rispondenti 168388 | ondate 4-81 (78) | paesi AT BE DE EL ES FI FR IE IT NL PT
+   ecb.CES_data_2020_monthly.en.csv         mensile                  righe 91133    ondate 4-12
+   ecb.CES_data_2021_monthly.en.csv         mensile                  righe 143472   ondate 13-24
+   ecb.CES_data_2021_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_2022_monthly.en.csv         mensile                  righe 223417   ondate 25-36
+   ecb.CES_data_2022_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_2023_monthly.en.csv         mensile                  righe 240099   ondate 37-48
+   ecb.CES_data_2023_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_2024_monthly.en.csv         mensile                  righe 252744   ondate 49-60
+   ecb.CES_data_2024_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_2025_monthly.en.csv         mensile                  righe 247347   ondate 61-72
+   ecb.CES_data_2025_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_2026_monthly.en.csv         mensile                  righe 176090   ondate 73-81
+   ecb.CES_data_2026_quarterly.en.csv       non mensile, non letto   righe          ondate -
+   ecb.CES_data_background.en.csv           non mensile, non letto   righe          ondate -
+Controllo sulle intestazioni: colonne di reddito nei file mensili: b7040_quintile
+   -> solo il quintile: la fascia bassa sono i due quintili inferiori, come da protocollo
+Valori di c7010 nei file (0 = non potrebbe far fronte a una spesa imprevista pari a un mese di reddito, 1 = potrebbe): {'0': 399566, '1': 974736}
+Quintili mancanti: 0 | pesi non positivi o mancanti: 0 | risposte a intervalli non valide (somma diversa da 100 o previsione puntuale mancante): 40318
+Ondata 40 esclusa: nella domanda C3251 gli intervalli sono stati mostrati nell'ordine sbagliato (conferma della BCE del 18 dicembre 2026). Righe escluse: 19379
+
+=== SPAGNA (ES): ondate 4-81 senza la 40, 77 ondate ===
+Righe nell'area e nelle ondate 228283 | con risposta valida 224014 | anche con liquidita' e quintile noti e peso positivo 224014 | rispondenti 22396
+Probabilita' dichiarate di un calo e di un aumento del reddito di almeno l'8% in 12 mesi, in punti percentuali: media delle medie ponderate di ondata; errori standard per gruppi di rispondente
+   gruppo        risposte rispondenti minimo/ondata   quota     calo    (es)   aumento    (es)
+   senza_bassa      35820        5973          296  0.1711   13.220   0.631    18.314   0.621
+   senza_alta       25086        4668          211  0.1142   11.519   0.574    14.754   0.559
+   con_bassa        49399        6695          310  0.2298    7.995   0.310    15.681   0.447
+   con_alta        113709       11878          782  0.4849    5.885   0.195    11.826   0.297
+   senza            60906       10327          510  0.2853   12.534   0.465    16.899   0.444
+   con             163108       17836         1092  0.7147    6.561   0.167    13.065   0.252
+   bassa            85219        9954          606  0.4009   10.230   0.354    16.790   0.405
+   alta            138795       13419          996  0.5991    6.936   0.209    12.351   0.276
+   tutti           224014       22396         1602  1.0000    8.256   0.195    14.130   0.236
+   per quintile di reddito, da 1 (il piu' basso) a 5
+   senza_q1         21588        3645          165  0.1046   13.815   0.884    18.958   0.857
+   senza_q2         14232        2678          111  0.0665   12.454   0.839    17.398   0.803
+   senza_q3         11985        2229          100  0.0526   11.295   0.813    15.034   0.758
+   senza_q4          7944        1651           65  0.0361   10.319   0.720    14.631   0.854
+   senza_q5          5157        1129           33  0.0255   13.690   1.504    14.429   1.357
+   con_q1           21470        3251          119  0.1021    8.875   0.462    17.485   0.684
+   con_q2           27929        3901          159  0.1277    7.287   0.400    14.320   0.567
+   con_q3           33562        4218          205  0.1537    5.926   0.324    12.053   0.578
+   con_q4           38760        4400          287  0.1644    5.525   0.293    12.474   0.493
+   con_q5           41387        4453          290  0.1667    6.125   0.353    11.000   0.454
+Quota della fascia bassa: 0.6022 fra chi e' senza liquidita', 0.3213 fra chi ne ha
+Contrasti (stima, errore standard, rapporto)
+   fasce_senza                calo    1.701 (0.814)    2.09 | aumento    3.560 (0.825)    4.31
+   fasce_con                  calo    2.109 (0.364)    5.79 | aumento    3.855 (0.534)    7.23
+   liquidita_bassa            calo    5.225 (0.677)    7.72 | aumento    2.633 (0.699)    3.77
+   liquidita_alta             calo    5.633 (0.588)    9.58 | aumento    2.928 (0.604)    4.85
+   liquidita_quote_uguali     calo    5.470 (0.462)   11.84 | aumento    2.810 (0.462)    6.08
+   liquidita_gruppi           calo    5.973 (0.480)   12.44 | aumento    3.834 (0.481)    7.97
+   composizione               calo    0.503 (0.172)    2.92 | aumento    1.023 (0.179)    5.72
+   liquidita_q1               calo    4.940 (0.958)    5.16 | aumento    1.473 (0.983)    1.50
+   liquidita_q2               calo    5.166 (0.895)    5.77 | aumento    3.078 (0.913)    3.37
+   liquidita_q3               calo    5.370 (0.848)    6.33 | aumento    2.980 (0.915)    3.26
+   liquidita_q4               calo    4.794 (0.741)    6.47 | aumento    2.157 (0.951)    2.27
+   liquidita_q5               calo    7.564 (1.515)    4.99 | aumento    3.429 (1.362)    2.52
+   liquidita_quintili_uguali  calo    5.567 (0.484)   11.50 | aumento    2.624 (0.477)    5.50
+
+=== CINQUE PAESI ORIGINARI SENZA LA SPAGNA (EA5): ondate 4-81 senza la 40, 77 ondate ===
+Righe nell'area e nelle ondate 846966 | con risposta valida 814623 | anche con liquidita' e quintile noti e peso positivo 814623 | rispondenti 89844
+Probabilita' dichiarate di un calo e di un aumento del reddito di almeno l'8% in 12 mesi, in punti percentuali: media delle medie ponderate di ondata; errori standard per gruppi di rispondente
+   gruppo        risposte rispondenti minimo/ondata   quota     calo    (es)   aumento    (es)
+   senza_bassa     127966       20877         1200  0.1630   13.159   0.261    12.773   0.225
+   senza_alta       87778       17677          730  0.1043   11.255   0.290    11.027   0.252
+   con_bassa       189770       25614         1381  0.2447    7.825   0.186    11.803   0.253
+   con_alta        409109       47246         3193  0.4880    6.791   0.117     9.120   0.142
+   senza           215744       37888         1952  0.2673   12.412   0.197    12.095   0.170
+   con             598879       71252         4657  0.7327    7.137   0.100    10.017   0.128
+   bassa           317736       37511         2598  0.4077    9.958   0.161    12.182   0.186
+   alta            496887       54408         3923  0.5923    7.580   0.114     9.454   0.131
+   tutti           814623       89844         6677  1.0000    8.550   0.095    10.566   0.109
+   per quintile di reddito, da 1 (il piu' basso) a 5
+   senza_q1         78116       12351          735  0.0994   13.504   0.345    13.410   0.297
+   senza_q2         49850        9237          454  0.0636   12.603   0.383    11.776   0.333
+   senza_q3         40196        7777          336  0.0500   11.178   0.442    11.155   0.358
+   senza_q4         29710        6339          238  0.0346   11.186   0.486    10.478   0.441
+   senza_q5         17872        4503          144  0.0197   11.569   0.565    11.697   0.570
+   con_q1           81346       12171          604  0.1057    8.382   0.282    12.992   0.374
+   con_q2          108424       14489          768  0.1390    7.407   0.245    10.918   0.333
+   con_q3          120637       15707          933  0.1508    7.276   0.224     9.307   0.245
+   con_q4          134299       16881         1038  0.1630    6.516   0.193     8.928   0.246
+   con_q5          154173       18217         1207  0.1742    6.641   0.183     9.158   0.232
+Quota della fascia bassa: 0.6104 fra chi e' senza liquidita', 0.3340 fra chi ne ha
+Contrasti (stima, errore standard, rapporto)
+   fasce_senza                calo    1.904 (0.388)    4.90 | aumento    1.746 (0.337)    5.18
+   fasce_con                  calo    1.034 (0.219)    4.72 | aumento    2.683 (0.289)    9.28
+   liquidita_bassa            calo    5.334 (0.309)   17.26 | aumento    0.970 (0.317)    3.06
+   liquidita_alta             calo    4.464 (0.301)   14.83 | aumento    1.907 (0.273)    6.98
+   liquidita_quote_uguali     calo    4.812 (0.220)   21.89 | aumento    1.532 (0.208)    7.38
+   liquidita_gruppi           calo    5.275 (0.213)   24.75 | aumento    2.079 (0.199)   10.43
+   composizione               calo    0.463 (0.084)    5.52 | aumento    0.546 (0.075)    7.24
+   liquidita_q1               calo    5.122 (0.434)   11.81 | aumento    0.417 (0.449)    0.93
+   liquidita_q2               calo    5.196 (0.433)   11.99 | aumento    0.858 (0.437)    1.96
+   liquidita_q3               calo    3.901 (0.481)    8.11 | aumento    1.848 (0.404)    4.57
+   liquidita_q4               calo    4.670 (0.492)    9.48 | aumento    1.550 (0.476)    3.26
+   liquidita_q5               calo    4.928 (0.577)    8.54 | aumento    2.539 (0.590)    4.30
+   liquidita_quintili_uguali  calo    4.763 (0.220)   21.67 | aumento    1.443 (0.215)    6.70
+
+=== SEI PAESI (EA6): ondate 4-81 senza la 40, 77 ondate ===
+Verifica con la tabella pubblicata nel repository (survey_microdata.csv), per gruppo di liquidita': ondate 77 (attese 77), scarto massimo 0.000000 -> COINCIDE
+   calcolato: senza 12.4331 e 12.9526 | con 7.0384 e 10.5275 | tutti 8.4997 e 11.1733 (calo, aumento)
+   pubblicato: senza 12.4331 e 12.9526 | con 7.0384 e 10.5275 | tutti 8.4997 e 11.1733
+Righe nell'area e nelle ondate 1075249 | con risposta valida 1038637 | anche con liquidita' e quintile noti e peso positivo 1038637 | rispondenti 112240
+Probabilita' dichiarate di un calo e di un aumento del reddito di almeno l'8% in 12 mesi, in punti percentuali: media delle medie ponderate di ondata; errori standard per gruppi di rispondente
+   gruppo        risposte rispondenti minimo/ondata   quota     calo    (es)   aumento    (es)
+   senza_bassa     163786       26850         1513  0.1644   13.167   0.243    13.752   0.218
+   senza_alta      112864       22345          941  0.1060   11.301   0.261    11.699   0.233
+   con_bassa       239169       32309         1691  0.2422    7.843   0.164    12.427   0.225
+   con_alta        522818       59124         4026  0.4874    6.637   0.102     9.582   0.129
+   senza           276650       48215         2480  0.2704   12.433   0.182    12.953   0.162
+   con             761987       89088         5769  0.7296    7.038   0.088    10.528   0.115
+   bassa           402955       47465         3204  0.4066   10.001   0.147    12.953   0.169
+   alta            635682       67827         4967  0.5934    7.471   0.101     9.954   0.118
+   tutti          1038637      112240         8296  1.0000    8.500   0.085    11.173   0.099
+   per quintile di reddito, da 1 (il piu' basso) a 5
+   senza_q1         99704       15996          906  0.1003   13.554   0.324    14.393   0.292
+   senza_q2         64082       11915          587  0.0641   12.552   0.348    12.730   0.311
+   senza_q3         52181       10006          442  0.0504   11.201   0.393    11.825   0.327
+   senza_q4         37654        7990          308  0.0349   11.070   0.424    11.229   0.394
+   senza_q5         23029        5632          181  0.0207   11.967   0.554    12.220   0.543
+   con_q1          102816       15422          732  0.1051    8.462   0.248    13.730   0.334
+   con_q2          136353       18390          959  0.1371    7.376   0.216    11.451   0.296
+   con_q3          154199       19925         1161  0.1513    7.040   0.195     9.777   0.226
+   con_q4          173059       21281         1325  0.1632    6.361   0.168     9.535   0.221
+   con_q5          195560       22670         1498  0.1729    6.550   0.164     9.463   0.208
+Quota della fascia bassa: 0.6088 fra chi e' senza liquidita', 0.3319 fra chi ne ha
+Contrasti (stima, errore standard, rapporto)
+   fasce_senza                calo    1.866 (0.351)    5.31 | aumento    2.052 (0.317)    6.46
+   fasce_con                  calo    1.206 (0.193)    6.26 | aumento    2.845 (0.259)   11.01
+   liquidita_bassa            calo    5.324 (0.282)   18.86 | aumento    1.324 (0.293)    4.53
+   liquidita_alta             calo    4.664 (0.270)   17.28 | aumento    2.117 (0.252)    8.41
+   liquidita_quote_uguali     calo    4.928 (0.200)   24.70 | aumento    1.800 (0.192)    9.39
+   liquidita_gruppi           calo    5.395 (0.196)   27.59 | aumento    2.425 (0.187)   12.99
+   composizione               calo    0.466 (0.075)    6.20 | aumento    0.625 (0.070)    8.87
+   liquidita_q1               calo    5.092 (0.397)   12.84 | aumento    0.663 (0.415)    1.60
+   liquidita_q2               calo    5.176 (0.391)   13.24 | aumento    1.279 (0.400)    3.20
+   liquidita_q3               calo    4.162 (0.426)    9.78 | aumento    2.048 (0.374)    5.48
+   liquidita_q4               calo    4.709 (0.429)   10.97 | aumento    1.693 (0.428)    3.96
+   liquidita_q5               calo    5.417 (0.563)    9.63 | aumento    2.757 (0.556)    4.95
+   liquidita_quintili_uguali  calo    4.911 (0.203)   24.22 | aumento    1.688 (0.199)    8.48
+
+=== UNDICI PAESI (EA11): ondate 28-81 senza la 40, 53 ondate ===
+Verifica con la tabella pubblicata nel repository (survey_microdata.csv), per gruppo di liquidita': ondate 53 (attese 53), scarto massimo 0.000000 -> COINCIDE
+   calcolato: senza 13.4711 e 13.8258 | con 7.5186 e 10.9141 | tutti 9.2075 e 11.7238 (calo, aumento)
+   pubblicato: senza 13.4711 e 13.8258 | con 7.5186 e 10.9141 | tutti 9.2075 e 11.7238
+Righe nell'area e nelle ondate 1075621 | con risposta valida 1058001 | anche con liquidita' e quintile noti e peso positivo 1058001 | rispondenti 154355
+Probabilita' dichiarate di un calo e di un aumento del reddito di almeno l'8% in 12 mesi, in punti percentuali: media delle medie ponderate di ondata; errori standard per gruppi di rispondente
+   gruppo        risposte rispondenti minimo/ondata   quota     calo    (es)   aumento    (es)
+   senza_bassa     175071       38027         2692  0.1682   14.091   0.237    14.655   0.210
+   senza_alta      130413       32735         1987  0.1142   12.566   0.241    12.593   0.230
+   con_bassa       238392       41286         3982  0.2394    8.444   0.160    12.901   0.194
+   con_alta        514125       75147         8391  0.4782    7.054   0.098     9.919   0.117
+   senza           305484       69410         4679  0.2824   13.471   0.179    13.826   0.155
+   con             752517      113586        12385  0.7176    7.519   0.085    10.914   0.102
+   bassa           413463       66191         7053  0.4077   10.784   0.144    13.611   0.152
+   alta            644538       92090        11007  0.5923    8.123   0.096    10.425   0.108
+   tutti          1058001      154355        18158  1.0000    9.208   0.084    11.724   0.090
+   per quintile di reddito, da 1 (il piu' basso) a 5
+   senza_q1        104483       22430         1646  0.1015   14.300   0.305    15.304   0.278
+   senza_q2         70588       16972         1046  0.0668   13.758   0.365    13.646   0.310
+   senza_q3         57151       14295          851  0.0528   12.617   0.376    13.183   0.379
+   senza_q4         45418       11985          667  0.0389   12.124   0.367    11.814   0.314
+   senza_q5         27844        8508          413  0.0224   13.203   0.494    12.512   0.435
+   con_q1          103725       19803         1676  0.1035    9.329   0.243    14.747   0.296
+   con_q2          134667       23281         2223  0.1360    7.774   0.209    11.495   0.246
+   con_q3          150456       25161         2454  0.1477    7.594   0.179    10.183   0.199
+   con_q4          171465       27306         2660  0.1611    6.718   0.149     9.724   0.203
+   con_q5          192204       29091         3115  0.1694    6.912   0.168     9.884   0.185
+Quota della fascia bassa: 0.5967 fra chi e' senza liquidita', 0.3336 fra chi ne ha
+Contrasti (stima, errore standard, rapporto)
+   fasce_senza                calo    1.526 (0.324)    4.71 | aumento    2.062 (0.314)    6.57
+   fasce_con                  calo    1.390 (0.186)    7.47 | aumento    2.982 (0.225)   13.26
+   liquidita_bassa            calo    5.647 (0.273)   20.67 | aumento    1.754 (0.265)    6.61
+   liquidita_alta             calo    5.512 (0.251)   21.97 | aumento    2.674 (0.247)   10.81
+   liquidita_quote_uguali     calo    5.566 (0.192)   28.99 | aumento    2.306 (0.181)   12.71
+   liquidita_gruppi           calo    5.953 (0.191)   31.20 | aumento    2.912 (0.175)   16.68
+   composizione               calo    0.387 (0.066)    5.85 | aumento    0.606 (0.066)    9.17
+   liquidita_q1               calo    4.971 (0.374)   13.30 | aumento    0.557 (0.378)    1.47
+   liquidita_q2               calo    5.984 (0.401)   14.94 | aumento    2.151 (0.368)    5.85
+   liquidita_q3               calo    5.023 (0.403)   12.47 | aumento    3.000 (0.406)    7.40
+   liquidita_q4               calo    5.406 (0.381)   14.19 | aumento    2.090 (0.357)    5.85
+   liquidita_q5               calo    6.291 (0.504)   12.49 | aumento    2.628 (0.456)    5.76
+   liquidita_quintili_uguali  calo    5.535 (0.194)   28.54 | aumento    2.085 (0.179)   11.65
+
+Legenda dei contrasti. fasce_senza e fasce_con: fascia bassa meno fascia alta, entro il gruppo di liquidita'. liquidita_bassa e liquidita_alta: senza meno con, entro la fascia.
+liquidita_quote_uguali: senza meno con, con le stesse quote di fascia (0,4 e 0,6) nei due gruppi. liquidita_gruppi: senza meno con, gruppi interi. composizione: differenza fra gli ultimi due.
+liquidita_q1 ... liquidita_q5: senza meno con, entro ciascun quintile di reddito. liquidita_quintili_uguali: media dei cinque.
+Gli errori standard misurano l'errore campionario dell'indagine con la dipendenza entro rispondente. Non misurano la variabilita' fra ondate.
+
+Termini di confronto registrati il 20 dicembre 2026, celle senza_bassa, senza_alta, con_bassa, con_alta; divario = senza meno con liquidita'
+   ECV, frequenze realizzate, direzione assoluta (fascia bassa: terzo inferiore)  cali 27.2 34.5 22.2 27.3 | aumenti 51.0 32.2 52.6 31.9
+                                                                                  divario dei cali: fascia bassa +4.98, fascia alta +7.22 | degli aumenti: -1.61, +0.31
+   Modello di riferimento, calibrazione liquid (fascia bassa: terzo inferiore)    cali 15.9 22.0 27.6 33.4 | aumenti 31.6 28.9 26.1 15.7
+                                                                                  divario dei cali: fascia bassa -11.68, fascia alta -11.41 | degli aumenti: +5.53, +13.21
+La CES chiede la variazione del reddito netto totale della famiglia: il confronto e' con la direzione assoluta dell'ECV.
