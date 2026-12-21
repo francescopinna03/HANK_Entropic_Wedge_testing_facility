@@ -1,0 +1,91 @@
+SPECIFICAZIONE 3: APERTURA UNICA, RIASSUNTO
+Esecuzione unica del 20 dicembre 2026, 19:19:59-19:20:07. Script apertura_spec3.py, impronta 815512a86f955dad6fe91bcd3ef01480b597e21ef52baa8c3990c7e85d504157
+Seme 20261220, 999 estrazioni. Campione: 142855 terne, anni t 2004-2023. Dettaglio in apertura_spec3_log.txt.
+
+LETTURA FISSATA PRIMA DELL'APERTURA
+  Contrasto principale (senza liquidita': fascia bassa meno fascia alta; cali relativi): -0.173, errore standard 0.282, rapporto -0.61, p del ricampionamento 0.604
+     -> sotto 2 errori standard: le due fasce non si distinguono a questa precisione
+  G dell'esercizio C principale (liquid, nascita e morte, raggio 2): 1.0002; K per due gruppi 1.0550, K per quattro celle 1.0552, in multipli di K0 (soli aggregati 1.0550)
+     -> sotto 1,05: nessun guadagno apprezzabile a questa precisione. I due costi coincidono con quello dei soli aggregati: nessuno dei due insiemi vincola il modello attorno al riferimento.
+  Diagnostica obbligatoria: distanza del riferimento dai carichi stimati 2.839 con quattro celle e 2.777 con due gruppi. Supera il raggio 2: il riferimento e' esterno all'ellissoide, in entrambi i casi.
+
+PARTE L: LIVELLI PER CELLA (percentuali ponderate; errore standard per gruppi di anno fra parentesi)
+  senza liquidita', fascia bassa   terne  23776 | calo relativo 28.58 (0.84) | aumento relativo 48.11 (1.01) | calo assoluto 27.22 (1.43) | aumento assoluto 51.02 (1.70) | media   7.39 (1.31) | perdita del lavoro 13.40 (0.96)
+  senza liquidita', fascia alta    terne  20859 | calo relativo 36.91 (1.23) | aumento relativo 27.85 (0.70) | calo assoluto 34.51 (2.08) | aumento assoluto 32.20 (1.80) | media  -7.75 (0.71) | perdita del lavoro  8.01 (0.65)
+  con liquidita', fascia bassa     terne  22020 | calo relativo 24.00 (0.72) | aumento relativo 49.59 (1.40) | calo assoluto 22.24 (1.34) | aumento assoluto 52.64 (1.79) | media  10.57 (1.35) | perdita del lavoro  6.97 (0.56)
+  con liquidita', fascia alta      terne  76200 | calo relativo 29.99 (1.08) | aumento relativo 27.25 (1.07) | calo assoluto 27.29 (1.67) | aumento assoluto 31.89 (1.56) | media  -4.68 (0.58) | perdita del lavoro  4.25 (0.37)
+  tutti                            terne 142855 | calo relativo 29.89 (0.73) | aumento relativo 34.53 (0.80) | calo assoluto 27.62 (1.51) | aumento assoluto 38.56 (1.55) | media  -0.64 (0.49) | perdita del lavoro  6.40 (0.45)
+  Nel riferimento del modello (liquid): cali [15.95, 22.0, 27.63, 33.41], aumenti [31.59, 28.92, 26.06, 15.71]. I livelli non separano riferimento e alternativa.
+
+PARTE V: CARICHI CICLICI (punti per 1% di redditi da lavoro reali aggregati; errore standard per gruppi di anno)
+  calo relativo             -0.409 (0.176)   -0.236 (0.278)   -0.086 (0.157)    0.371 (0.219) | contrasto principale  -0.173 (0.282) rapporto -0.61
+  aumento relativo           0.555 (0.190)    0.269 (0.185)    0.390 (0.294)   -0.368 (0.194) | contrasto principale   0.286 (0.277) rapporto  1.03
+  media di cella             0.759 (0.193)    0.187 (0.177)    0.511 (0.306)   -0.198 (0.110) | contrasto principale   0.572 (0.234) rapporto  2.44
+  calo assoluto             -1.038 (0.239)   -1.314 (0.337)   -0.772 (0.222)   -0.781 (0.263) | contrasto principale   0.276 (0.263) rapporto  1.05
+  fra le soglie (cali)       0.629 (0.096)    1.078 (0.125)    0.686 (0.139)    1.152 (0.144) | contrasto principale  -0.449 (0.060) rapporto -7.43
+  aumento assoluto           1.530 (0.216)    1.598 (0.236)    1.515 (0.274)    1.234 (0.193) | contrasto principale  -0.068 (0.293) rapporto -0.23
+  fra le soglie (aumenti)   -0.975 (0.134)   -1.329 (0.199)   -1.125 (0.140)   -1.601 (0.238) | contrasto principale   0.355 (0.127) rapporto  2.79
+  perdita del lavoro        -0.379 (0.199)   -0.236 (0.116)   -0.354 (0.092)   -0.166 (0.060) | contrasto principale  -0.142 (0.135) rapporto -1.05
+  celle nell'ordine: senza liquidita', fascia bassa; senza liquidita', fascia alta; con liquidita', fascia bassa; con liquidita', fascia alta
+  Scomposizione del contrasto principale: relativo -0.173 = assoluto 0.276 + fra le soglie -0.449
+  Altri contrasti sui cali relativi: fra fasce con liquidita' -0.457 (0.272); fra gruppi di liquidita' nella fascia bassa -0.324 (0.233) e nella fascia alta -0.608 (0.279)
+  Errori standard dei quattro carichi nella regola degli scenari (errore diviso per la radice di 0,25 su quota effettiva): [0.141, 0.219, 0.118, 0.324]
+  Carichi dei due gruppi con le quote del modello liquid: senza liquidita' -0.328 (0.182), con liquidita' 0.351 (0.209); differenza -0.678 (0.246), rapporto -2.76 [derivata dai carichi e dalla covarianza registrati]
+  Controlli sul contrasto principale (cali relativi):
+     tre ritardi                           -0.104 (0.279) rapporto -0.37 | terne 137730, anni 19
+     disoccupazione                        -0.524 (0.599) rapporto -0.88 | terne 142855, anni 20
+     senza t=2019 e t=2020                 -0.149 (0.308) rapporto -0.48 | terne 128173, anni 18
+     2004-2013                             -0.944 (0.216) rapporto -4.37 | terne  60779, anni 10
+     2014-2023                             -0.061 (0.240) rapporto -0.25 | terne  82076, anni 10
+     senza pesi                            -0.158 (0.215) rapporto -0.73 | terne 142855, anni 20
+     liquidita' all'intervista t+1         -0.588 (0.250) rapporto -2.36 | terne 142787, anni 20
+     fascia dal reddito dell'anno t-1       0.072 (0.145) rapporto  0.50 | terne 142786, anni 20
+     taglio alla mediana                    0.154 (0.249) rapporto  0.62 | terne 142855, anni 20
+     direzione assoluta                     0.276 (0.263) rapporto  1.05 | terne 142855, anni 20
+
+ESERCIZIO C (classe di nascita e morte; costi in multipli di K0; griglia 480; gruppo a fine secondo trimestre; quote del modello; conversione sui redditi)
+  insieme principale (cali relativi, covarianza piena)
+     liquid raggio 1 | distanza del riferimento 2.78 e 2.84 | principale: K2 1.0550 K4 1.1229 G 1.0644 | secondario: rientro 1.1277 e 1.6673, pareggio 5.0510 e 5.0895, costo aggiuntivo 3.9234 e 3.4222
+     liquid raggio 2 | distanza del riferimento 2.78 e 2.84 | principale: K2 1.0550 K4 1.0552 G 1.0002 | secondario: rientro 0.2154 e 0.3295, pareggio 2.6619 e 2.6629, costo aggiuntivo 2.4465 e 2.3334
+     liquid raggio 3 | distanza del riferimento 2.78 e 2.84 | principale: K2 1.0550 K4 1.0550 G 1.0000 | secondario: rientro 0.0000 e 0.0000, pareggio 1.3462 e 1.3590, costo aggiuntivo 1.3462 e 1.3590
+     total  raggio 1 | distanza del riferimento 2.80 e 2.84 | principale: K2 1.0671 K4 1.2499 G 1.1713 | secondario: rientro 0.5320 e 0.6254, pareggio 2.6802 e 2.9474, costo aggiuntivo 2.1482 e 2.3220
+     total  raggio 2 | distanza del riferimento 2.80 e 2.84 | principale: K2 1.0391 K4 1.1115 G 1.0697 | secondario: rientro 0.0925 e 0.1054, pareggio 1.7595 e 1.9969, costo aggiuntivo 1.6671 e 1.8915
+     total  raggio 3 | distanza del riferimento 2.80 e 2.84 | principale: K2 1.0391 K4 1.0549 G 1.0152 | secondario: rientro 0.0000 e 0.0000, pareggio 1.2333 e 1.4292, costo aggiuntivo 1.2333 e 1.4292
+  insieme estensione (cali, aumenti e medie, sole varianze)
+     liquid raggio 1 | distanza del riferimento 6.03 e 6.92 | principale: K2 1.1534 K4 1.2824 G 1.1118 | secondario: rientro 19.7915 e 49.5338, pareggio 31.1609 e 56.5414, costo aggiuntivo 11.3694 e 7.0076
+     liquid raggio 2 | distanza del riferimento 6.03 e 6.92 | principale: K2 1.0550 K4 1.0550 G 1.0000 | secondario: rientro 5.3919 e 15.2521, pareggio 15.4248 e 23.0674, costo aggiuntivo 10.0329 e 7.8153
+     liquid raggio 3 | distanza del riferimento 6.03 e 6.92 | principale: K2 1.0550 K4 1.0550 G 1.0000 | secondario: rientro 2.3950 e 5.9357, pareggio 9.4561 e 12.8036, costo aggiuntivo 7.0611 e 6.8679
+     total  raggio 1 | distanza del riferimento 6.11 e 6.92 | principale: K2 1.2467 K4 1.6244 G 1.3030 | secondario: rientro 5.3536 e 24.3343, pareggio 13.1551 e 29.5954, costo aggiuntivo 7.8016 e 5.2611
+     total  raggio 2 | distanza del riferimento 6.11 e 6.92 | principale: K2 1.0637 K4 1.3118 G 1.2333 | secondario: rientro 1.9101 e 6.0578, pareggio 7.2757 e 11.0559, costo aggiuntivo 5.3655 e 4.9981
+     total  raggio 3 | distanza del riferimento 6.11 e 6.92 | principale: K2 1.0391 K4 1.1404 G 1.0975 | secondario: rientro 0.8384 e 2.2306, pareggio 4.8076 e 6.7053, costo aggiuntivo 3.9692 e 4.4746
+  (coppie di numeri: due gruppi, quattro celle. Soli aggregati: 1.0550 in liquid, 1.0391 in total.)
+  Altre classi, raggio 2, insieme principale:
+     liquid nascita e morte  soli aggregati 1.0550 | K2 1.0550 K4 1.0552 G 1.0002 | rientro 0.2154 e 0.3295, pareggio 2.6619 e 2.6629
+     liquid libere           soli aggregati 1.0000 | K2 1.0000 K4 1.0002 G 1.0002 | rientro 0.2067 e 0.3139, pareggio 2.4690 e 2.4712
+     liquid README           soli aggregati 1.7886 | K2 1.7886 K4 1.9846 G 1.1096 | rientro 0.2422 e 0.7941, pareggio 5.7805 e 7.4246
+     total  nascita e morte  soli aggregati 1.0391 | K2 1.0391 K4 1.1115 G 1.0697 | rientro 0.0925 e 0.1054, pareggio 1.7595 e 1.9969
+     total  libere           soli aggregati 1.0000 | K2 1.0000 K4 1.0632 G 1.0632 | rientro 0.0900 e 0.1030, pareggio 1.6745 e 1.8917
+     total  README           soli aggregati 1.6767 | K2 1.7586 K4 1.9224 G 1.0931 | rientro 0.1017 e 0.4152, pareggio 3.7799 e 4.0216
+  Sensibilita', classe di nascita e morte, raggio 2, insieme principale, griglia 480:
+     liquid gruppo a fine secondo trimestre conversione redditi  quote modello | G 1.0002 (K2 1.0550, K4 1.0552) | pareggio con centro sui carichi 2.6619 e 2.6629
+     liquid gruppo a fine secondo trimestre conversione redditi  quote ecv     | G 1.0002 (K2 1.0550, K4 1.0552) | pareggio con centro sui carichi 2.2892 e 2.6629
+     liquid gruppo a fine secondo trimestre conversione prodotto quote modello | G 1.0087 (K2 1.0550, K4 1.0642) | pareggio con centro sui carichi 2.3431 e 2.3470
+     liquid gruppo a fine secondo trimestre conversione prodotto quote ecv     | G 1.0087 (K2 1.0550, K4 1.0642) | pareggio con centro sui carichi 2.0495 e 2.3470
+     liquid gruppo a fine quarto trimestre  conversione redditi  quote modello | G 1.0007 (K2 1.0569, K4 1.0577) | pareggio con centro sui carichi 2.6119 e 2.6120
+     liquid gruppo a fine quarto trimestre  conversione redditi  quote ecv     | G 1.0007 (K2 1.0569, K4 1.0577) | pareggio con centro sui carichi 2.1751 e 2.6120
+     liquid gruppo a fine quarto trimestre  conversione prodotto quote modello | G 1.0100 (K2 1.0569, K4 1.0676) | pareggio con centro sui carichi 2.3142 e 2.3208
+     liquid gruppo a fine quarto trimestre  conversione prodotto quote ecv     | G 1.0100 (K2 1.0569, K4 1.0676) | pareggio con centro sui carichi 1.9708 e 2.3208
+     total  gruppo a fine secondo trimestre conversione redditi  quote modello | G 1.0697 (K2 1.0391, K4 1.1115) | pareggio con centro sui carichi 1.7595 e 1.9969
+     total  gruppo a fine secondo trimestre conversione redditi  quote ecv     | G 1.0593 (K2 1.0493, K4 1.1115) | pareggio con centro sui carichi 1.9395 e 1.9969
+     total  gruppo a fine secondo trimestre conversione prodotto quote modello | G 1.1857 (K2 1.1037, K4 1.3087) | pareggio con centro sui carichi 1.4538 e 1.6793
+     total  gruppo a fine secondo trimestre conversione prodotto quote ecv     | G 1.0233 (K2 1.2789, K4 1.3087) | pareggio con centro sui carichi 1.6662 e 1.6793
+     total  gruppo a fine quarto trimestre  conversione redditi  quote modello | G 1.0935 (K2 1.0402, K4 1.1375) | pareggio con centro sui carichi 1.7388 e 2.0289
+     total  gruppo a fine quarto trimestre  conversione redditi  quote ecv     | G 1.0484 (K2 1.0849, K4 1.1375) | pareggio con centro sui carichi 1.9257 e 2.0289
+     total  gruppo a fine quarto trimestre  conversione prodotto quote modello | G 1.2014 (K2 1.1226, K4 1.3487) | pareggio con centro sui carichi 1.4607 e 1.7220
+     total  gruppo a fine quarto trimestre  conversione prodotto quote ecv     | G 1.0054 (K2 1.3414, K4 1.3487) | pareggio con centro sui carichi 1.6910 e 1.7220
+  Raggio minimo a cui un pareggio e' possibile: 9.43e-13 al massimo su tutte le 576 righe (un pareggio rientra sempre nell'ellissoide)
+
+LIMITI DICHIARATI
+  20 anni. Le terne che condividono una persona con l'anno accanto, almeno il 72,5%, non sono trattate dalla varianza per gruppi di anno.
+  Il passaggio dai carichi ciclici alle variazioni dopo uno shock usa l'ipotesi di invarianza. Nessuna affermazione sulla risposta a uno shock monetario.
+  Dopo questa apertura ogni stima ulteriore sull'ECV per questa specificazione e' esplorativa.
