@@ -1,0 +1,50 @@
+{
+  "calibrazione": "total",
+  "griglia": 480,
+  "trimestri": 64,
+  "crescita_redditi": 0.9421222058988654,
+  "divario_riferimento": 0.4536264327387851,
+  "A_locale": 0.00013516841142308504,
+  "carichi_pareggio_locale": [
+    0.38754142742529846,
+    0.6577995286674101,
+    -0.03314203984666736,
+    0.044729170287193844
+  ],
+  "insiemi": {
+    "altri due terzili": {
+      "costo_in_piu_locale": 0.49841122037767577,
+      "residuo_locale": 0.18307066422271268
+    },
+    "primo terzile": {
+      "costo_in_piu_locale": 0.9138262397519873,
+      "residuo_locale": 0.2771490641347706
+    },
+    "ciascuna fascia": {
+      "costo_in_piu_locale": 0.9138262397519873,
+      "residuo_locale": 0.2771490641347706
+    },
+    "quote comuni": {
+      "costo_in_piu_locale": 0.5783733993315381,
+      "residuo_locale": 0.2040328885983429
+    }
+  },
+  "law": "two",
+  "dynamic": false,
+  "cell_masses": [
+    0.18477784175723,
+    0.04441114651675353,
+    0.14855549157610332,
+    0.6222555201499276
+  ],
+  "baseline": [
+    0.7499498896520018,
+    0.2963234569132167
+  ],
+  "F_ref": [
+    13.427015634352495,
+    18.480336809479386,
+    20.527601473145403,
+    29.322859536231746
+  ]
+}

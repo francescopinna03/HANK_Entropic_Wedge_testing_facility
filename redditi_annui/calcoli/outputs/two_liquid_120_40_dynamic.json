@@ -1,0 +1,226 @@
+{
+  "calibrazione": "liquid",
+  "griglia": 120,
+  "trimestri": 40,
+  "crescita_redditi": 0.47849404296331777,
+  "divario_riferimento": 0.14042749800007304,
+  "A_locale": 1.7870579371744838e-05,
+  "carichi_pareggio_locale": [
+    0.17063380500713377,
+    0.31879392180516497,
+    -0.13703769742721683,
+    -0.08765489340250167
+  ],
+  "insiemi": {
+    "altri due terzili": {
+      "costo_in_piu_non_lineare": 0.8343624297919254,
+      "costo_in_piu_locale": 0.7943950730978222,
+      "residuo_non_lineare": 0.2624540488810331,
+      "residuo_locale": 0.2534808275825019,
+      "moltiplicatori_a_divario_chiuso": [
+        0.00014727914395821077
+      ],
+      "moltiplicatori": [
+        0.00010865507451174794
+      ],
+      "passi": 3,
+      "soluzione": {
+        "KL": 1.7290078949638445e-05,
+        "KL_su_A_locale": 0.967516418464629,
+        "divario": 0.03685576542404867,
+        "chiusura": 0.7375459511211294,
+        "celle": [
+          15.980382918000048,
+          22.075609556428077,
+          27.524089814561666,
+          33.466662972905006
+        ],
+        "carichi": [
+          0.06815010097350094,
+          0.10682461379333535,
+          -0.05674580930402887,
+          0.10682461379334278
+        ],
+        "carichi_soglia_ricalcolata": [
+          0.06815010097350094,
+          0.10682461379333535,
+          -0.05674580930402887,
+          0.10682461379334278
+        ],
+        "massa_che_attraversa_la_soglia_punti": 2.6565268766874756e-15,
+        "consumo_aggregato_pp": 3.07662766636766e-13,
+        "probabilita_variazione_relativa_massima": 0.01867711063771127,
+        "minimum_multiplier": 0.9941191597319542,
+        "max_multiplier_change": 0.018677110637711214,
+        "max_abs_delta_pp": 0.18259119830210668,
+        "equilibrio_prodotto_pp": 9.308996281952433e-11,
+        "equilibrio_tasso": 9.626327512890498e-14,
+        "equilibrio_residuo": 7.724931805341839e-13
+      },
+      "soluzione_a_divario_chiuso": {
+        "KL": 3.171627123058017e-05,
+        "KL_su_A_locale": 1.7747757680831964,
+        "divario": 0.0,
+        "chiusura": 1.0,
+        "celle": [
+          15.991747932827845,
+          22.09331289624759,
+          27.514171031179725,
+          33.48436631272451
+        ],
+        "carichi": [
+          0.09190173382019981,
+          0.14382264977697096,
+          -0.0774749772587944,
+          0.14382264977696352
+        ],
+        "carichi_soglia_ricalcolata": [
+          0.09190173382019981,
+          0.14382264977697096,
+          -0.0774749772587944,
+          0.14382264977696352
+        ],
+        "massa_che_attraversa_la_soglia_punti": 2.713846033545314e-15,
+        "consumo_aggregato_pp": 4.3951823805252284e-14,
+        "probabilita_variazione_relativa_massima": 0.02534526609940624,
+        "minimum_multiplier": 0.9919882862667186,
+        "max_multiplier_change": 0.025345266099406263,
+        "max_abs_delta_pp": 0.24778043018240936,
+        "equilibrio_prodotto_pp": 1.1251666894144585e-11,
+        "equilibrio_tasso": 2.2707530300536405e-14,
+        "equilibrio_residuo": 1.0391687510491465e-13
+      }
+    },
+    "primo terzile": {
+      "costo_in_piu_non_lineare": 2.0308865293638454,
+      "costo_in_piu_locale": 1.9623794728491102,
+      "residuo_non_lineare": 0.4266684653300673,
+      "residuo_locale": 0.41899528722925783,
+      "moltiplicatori_a_divario_chiuso": [
+        0.0004772197688046099
+      ],
+      "moltiplicatori": [
+        0.00027406207739043867
+      ],
+      "passi": 3,
+      "soluzione": {
+        "KL": 1.7290078948347817e-05,
+        "KL_su_A_locale": 0.9675164183924082,
+        "divario": 0.05991598506189799,
+        "chiusura": 0.5733315346694646,
+        "celle": [
+          15.979657978602257,
+          22.080361574125522,
+          27.583126824222145,
+          33.48214605301027
+        ],
+        "carichi": [
+          0.0666350572473514,
+          0.11675580889874537,
+          0.06663505724733283,
+          0.13918255081043857
+        ],
+        "carichi_soglia_ricalcolata": [
+          0.0666350572473514,
+          0.11675580889874537,
+          0.06663505724733283,
+          0.13918255081043857
+        ],
+        "massa_che_attraversa_la_soglia_punti": 6.67857169235427e-07,
+        "consumo_aggregato_pp": 2.1975911902626142e-14,
+        "probabilita_variazione_relativa_massima": 0.019476786766238652,
+        "minimum_multiplier": 0.9947028012039001,
+        "max_multiplier_change": 0.019476786766238468,
+        "max_abs_delta_pp": 0.19040899332370964,
+        "equilibrio_prodotto_pp": 1.0319888229473237e-10,
+        "equilibrio_tasso": 1.0901522740081049e-13,
+        "equilibrio_residuo": 8.553158181712206e-13
+      },
+      "soluzione_a_divario_chiuso": {
+        "KL": 5.240426737551504e-05,
+        "KL_su_A_locale": 2.9324324794064256,
+        "divario": 3.752553823233029e-12,
+        "chiusura": 0.9999999999732776,
+        "celle": [
+          16.002944494709382,
+          22.121058575077026,
+          27.60641334032926,
+          33.530736607770365
+        ],
+        "carichi": [
+          0.11530131850927229,
+          0.20180807140857027,
+          0.11530131850923517,
+          0.24073147388411928
+        ],
+        "carichi_soglia_ricalcolata": [
+          0.11530131850927229,
+          0.20180807140857027,
+          0.11530131850923517,
+          0.24073147388411928
+        ],
+        "massa_che_attraversa_la_soglia_punti": 4.674972006093921e-06,
+        "consumo_aggregato_pp": 3.669977287738566e-11,
+        "probabilita_variazione_relativa_massima": 0.03402680694032312,
+        "minimum_multiplier": 0.9908220752758089,
+        "max_multiplier_change": 0.03402680694032301,
+        "max_abs_delta_pp": 0.33265292336402963,
+        "equilibrio_prodotto_pp": 5.105004334980053e-11,
+        "equilibrio_tasso": 2.983203961637315e-14,
+        "equilibrio_residuo": 4.198863479132342e-13
+      }
+    }
+  },
+  "law": "two",
+  "dynamic": true,
+  "cell_masses": [
+    0.3148406369682094,
+    0.2817987284780654,
+    0.018492696365123858,
+    0.38486793818860443
+  ],
+  "baseline": [
+    0.4429540187552261,
+    0.30252652075515307
+  ],
+  "F_ref": [
+    15.94777350065688,
+    22.02449461508611,
+    27.551242346276776,
+    33.415548031563034
+  ],
+  "pareggio_libero": {
+    "KL": 1.729007894812684e-05,
+    "KL_su_A_locale": 0.9675164183800428,
+    "divario": 1.1102230246251565e-13,
+    "chiusura": 0.9999999999992094,
+    "celle": [
+      16.028646643405096,
+      22.175182033154094,
+      27.485011595828876,
+      33.37028100727371
+    ],
+    "carichi": [
+      0.16901598658860859,
+      0.31492015477303886,
+      -0.13841499475674277,
+      -0.09460310939083863
+    ],
+    "carichi_soglia_ricalcolata": [
+      0.16901598658860859,
+      0.31492015477303886,
+      -0.13841499475674277,
+      -0.09460310939083863
+    ],
+    "massa_che_attraversa_la_soglia_punti": 1.2708248005863792e-13,
+    "consumo_aggregato_pp": 1.0987955951313071e-13,
+    "probabilita_variazione_relativa_massima": 0.01973513848087949,
+    "minimum_multiplier": 0.9973410336879683,
+    "max_multiplier_change": 0.01973513848087945,
+    "max_abs_delta_pp": 0.1929346917614816,
+    "equilibrio_prodotto_pp": 1.2778992771377102e-10,
+    "equilibrio_tasso": 1.3004874954702927e-13,
+    "equilibrio_residuo": 1.0265122085684197e-12,
+    "rapporto_con_il_locale": 0.9675164183800428
+  }
+}
