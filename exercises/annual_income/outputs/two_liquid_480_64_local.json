@@ -1,32 +1,32 @@
 {
-  "calibrazione": "liquid",
-  "griglia": 480,
-  "trimestri": 64,
-  "crescita_redditi": 0.47811515330917764,
-  "divario_riferimento": 0.14013534617192125,
-  "A_locale": 1.794924173189114e-05,
-  "carichi_pareggio_locale": [
+  "calibration": "liquid",
+  "grid": 480,
+  "quarters": 64,
+  "income_growth": 0.47811515330917764,
+  "reference_gap": 0.14013534617192125,
+  "A_local": 1.794924173189114e-05,
+  "loadings_local_equalisation": [
     0.17158197911984915,
     0.3200801374036986,
     -0.13714667572545716,
     -0.08682657381725577
   ],
-  "insiemi": {
-    "altri due terzili": {
-      "costo_in_piu_locale": 0.7924078848287796,
-      "residuo_locale": 0.2530671206322965
+  "restrictions": {
+    "upper two thirds": {
+      "additional_cost_local": 0.7924078848287796,
+      "remaining_share_local": 0.2530671206322965
     },
-    "primo terzile": {
-      "costo_in_piu_locale": 1.9637934983661103,
-      "residuo_locale": 0.4191339024033913
+    "bottom third": {
+      "additional_cost_local": 1.9637934983661103,
+      "remaining_share_local": 0.4191339024033913
     },
-    "ciascuna fascia": {
-      "costo_in_piu_locale": 1.9637934983661103,
-      "residuo_locale": 0.4191339024033913
+    "each band": {
+      "additional_cost_local": 1.9637934983661103,
+      "remaining_share_local": 0.4191339024033913
     },
-    "quote comuni": {
-      "costo_in_piu_locale": 1.0792149013698082,
-      "residuo_locale": 0.30649385998095213
+    "common weights": {
+      "additional_cost_local": 1.0792149013698082,
+      "remaining_share_local": 0.30649385998095213
     }
   },
   "law": "two",

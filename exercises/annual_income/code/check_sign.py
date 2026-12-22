@@ -332,12 +332,12 @@ x_loc=F[1:]@v0/f
 L_loc=np.linalg.norm(v0)/f*(F[1:]-np.outer(F[1:]@gg,gg)/(gg@gg))
 S_loc=L_loc@L_loc.T
 print('Independently constructed cell masses',mc,'baseline',ref['resp'],F_ref,'gap_ref',gap_ref,flush=True)
-VERBOSO = args.verbose
-INSIEMI = {"altri due terzili": np.array([[0., 1., 0., -1.]]), "primo terzile": np.array([[1., 0., -1., 0.]]),
-           "ciascuna fascia": np.array([[1., 0., -1., 0.], [0., 1., 0., -1.]]), "quote comuni": np.array([[1., 2., -1., -2.]]) / 3}
+VERBOSE = args.verbose
+RESTRICTIONS = {"upper two thirds": np.array([[0., 1., 0., -1.]]), "bottom third": np.array([[1., 0., -1., 0.]]),
+                "each band": np.array([[1., 0., -1., 0.], [0., 1., 0., -1.]]), "common weights": np.array([[1., 2., -1., -2.]]) / 3}
 
 
-def k_locale(C):
+def k_local(C):
     best = None
     for r in range(C.shape[0] + 1):
         for ids in itertools.combinations(range(C.shape[0]), r):
@@ -353,9 +353,9 @@ def k_locale(C):
     return best
 
 
-def passo(ev, phi, vinc):
-    c = np.r_[ev["c_agg"], ev["resp"][0] - ev["resp"][1] - (1 - phi) * gap_ref, [r @ (ev["F"] - F_ref) - h * f for r, h in vinc]]
-    J = np.vstack([ev["J_agg"], ev["J_gap"][None]] + [(r @ ev["J_obs"])[None] for r, h in vinc])
+def newton_step(ev, phi, limits):
+    c = np.r_[ev["c_agg"], ev["resp"][0] - ev["resp"][1] - (1 - phi) * gap_ref, [r @ (ev["F"] - F_ref) - h * f for r, h in limits]]
+    J = np.vstack([ev["J_agg"], ev["J_gap"][None]] + [(r @ ev["J_obs"])[None] for r, h in limits])
     Hinv = np.linalg.inv(ev["H"]).reshape(2 * T, ND, ND)
     grad = ev["grad"].reshape(2 * T, ND)
     HiJt = np.einsum("bkl,rbl->rbk", Hinv, J.reshape(len(J), 2 * T, ND)).reshape(len(J), -1)
@@ -368,32 +368,32 @@ def passo(ev, phi, vinc):
     return c, p, red, lam
 
 
-def risolvi(theta, phi, vinc, nome):
+def solve_restricted(theta, phi, limits, label):
     for it in range(60):
         ev = evaluate(theta)
-        c, p, red, lam = passo(ev, phi, vinc)
-        if VERBOSO:
-            print(f"      iterazione {it}: KL {ev['KL'] / A_loc:.8f}; vincoli {np.abs(c).max():.1e}; passo {red:.1e}; moltiplicatori {np.round(lam[T + 1:], 8).tolist()}", flush=True)
+        c, p, red, lam = newton_step(ev, phi, limits)
+        if VERBOSE:
+            print(f"      iteration {it}: KL {ev['KL'] / A_loc:.8f}; constraints {np.abs(c).max():.1e}; step {red:.1e}; multipliers {np.round(lam[T + 1:], 8).tolist()}", flush=True)
         if np.abs(c).max() < 1e-9 and red < 1e-8:
             break
         theta = theta + p.reshape(2, T, ND)
     else:
-        raise SystemExit("Nessuna convergenza: %s, chiusura %.6f" % (nome, phi))
+        raise SystemExit("No convergence: %s, closed share %.6f" % (label, phi))
     mult = lam[T + 1:].tolist()
-    print(f"   {nome}: chiusura {phi:.6f}, vincoli {[round(h, 6) for _, h in vinc]}; KL {ev['KL'] / A_loc:.6f} volte il pareggio locale con i soli aggregati; scarto massimo dei vincoli {np.abs(c).max():.1e}; iterazioni {it + 1}; moltiplicatori dei vincoli di segno {np.round(mult, 6).tolist()}; {time.time() - t0:.0f}s", flush=True)
+    print(f"   {label}: closed share {phi:.6f}, limits {[round(h, 6) for _, h in limits]}; KL {ev['KL'] / A_loc:.6f} times the local equalisation with aggregates only; largest constraint error {np.abs(c).max():.1e}; iterations {it + 1}; multipliers of the sign restrictions {np.round(mult, 6).tolist()}; {time.time() - t0:.0f}s", flush=True)
     return theta, ev, mult
 
 
-def descrivi(theta, ev, nome):
+def describe(theta, ev, label):
     Q = ev["Q"]
     ind = indicator(ev["e"][:4])
     moved = ind != ind_ref
     pall = (S["W_2"][0] + S["W_2"][1])[:, fut[0]] * pf0[None, :]
     F_true = np.array([100 * np.einsum("hf,hf->f", Wg[cc], ind) @ (Q[cc // 2, 0][fut[0], fut[1]] * Q[cc // 2, 1][fut[1], fut[2]] * Q[cc // 2, 2][fut[2], fut[3]]) / mc[cc] for cc in range(4)])
-    out = dict(KL=float(ev["KL"]), KL_su_A_locale=float(ev["KL"] / A_loc), divario=float(ev["resp"][0] - ev["resp"][1]), chiusura=float(1 - (ev["resp"][0] - ev["resp"][1]) / gap_ref),
-               celle=ev["F"].tolist(), carichi=((ev["F"] - F_ref) / f).tolist(), carichi_soglia_ricalcolata=((F_true - F_ref) / f).tolist(),
-               massa_che_attraversa_la_soglia_punti=float(100 * pall[moved].sum()), consumo_aggregato_pp=float(np.abs(ev["c_agg"]).max()),
-               probabilita_variazione_relativa_massima=float(np.abs(Q / P - 1).max()))
+    out = dict(KL=float(ev["KL"]), KL_over_A_local=float(ev["KL"] / A_loc), gap=float(ev["resp"][0] - ev["resp"][1]), closed_share=float(1 - (ev["resp"][0] - ev["resp"][1]) / gap_ref),
+               cells=ev["F"].tolist(), loadings=((ev["F"] - F_ref) / f).tolist(), loadings_reclassified=((F_true - F_ref) / f).tolist(),
+               reclassified_mass_pp=float(100 * pall[moved].sum()), aggregate_consumption_pp=float(np.abs(ev["c_agg"]).max()),
+               max_relative_probability_change=float(np.abs(Q / P - 1).max()))
     if args.law=='bd':
         out['minimum_rate']=float((theta+rates0).min())
         out['max_intensity_change']=float(abs(theta/rates0).max())
@@ -404,36 +404,36 @@ def descrivi(theta, ev, nome):
         assert out['minimum_multiplier']>0
     out['max_abs_delta_pp']=float(100*np.abs(Q-P).max())
     g=solve_ge(Q)
-    out.update(equilibrio_prodotto_pp=g[0], equilibrio_tasso=g[1], equilibrio_residuo=g[2])
+    out.update(equilibrium_output_pp=g[0], equilibrium_rate=g[1], equilibrium_residual=g[2])
     if g[0]>1.e-7 or g[2]>1.e-9: raise ValueError('GE check failed')
-    print(nome, 'KL',out['KL'],'gap',out['divario'],'GE output discrepancy',g[0],flush=True)
+    print(label, 'KL',out['KL'],'gap',out['gap'],'GE output discrepancy',g[0],flush=True)
     return out
 
 
-R = {"calibrazione": cal, "griglia": NA, "trimestri": T, "crescita_redditi": f, "divario_riferimento": float(gap_ref), "A_locale": A_loc, "carichi_pareggio_locale": x_loc.tolist(), "insiemi": {}}
-print(f"pareggio locale con i soli aggregati: A {A_loc:.6e}; carichi per 1% {np.round(x_loc, 4).tolist()}", flush=True)
+R = {"calibration": cal, "grid": NA, "quarters": T, "income_growth": f, "reference_gap": float(gap_ref), "A_local": A_loc, "loadings_local_equalisation": x_loc.tolist(), "restrictions": {}}
+print(f"local equalisation with aggregates only: A {A_loc:.6e}; loadings per 1% {np.round(x_loc, 4).tolist()}", flush=True)
 R.update(law=args.law,dynamic=args.dynamic,cell_masses=mc.tolist(),baseline=ref['resp'].tolist(),F_ref=F_ref.tolist())
 if args.local:
-    for name,C in INSIEMI.items():
-        k=k_locale(C)
-        R['insiemi'][name]=dict(costo_in_piu_locale=k,residuo_locale=1-1/np.sqrt(1+k))
+    for name,C in RESTRICTIONS.items():
+        k=k_local(C)
+        R['restrictions'][name]=dict(additional_cost_local=k,remaining_share_local=1-1/np.sqrt(1+k))
     (base/(tag+'_local.json')).write_text(json.dumps(R,indent=2))
     sys.exit(0)
 thetas={}
 th0 = np.zeros((2, T, ND))
-th_free, ev, _ = risolvi(th0, 1.0, [], "pareggio con i soli aggregati")
+th_free, ev, _ = solve_restricted(th0, 1.0, [], "equalisation with aggregates only")
 B = float(ev["KL"])
-R["pareggio_libero"] = descrivi(th_free, ev, "pareggio con i soli aggregati")
-R["pareggio_libero"]["rapporto_con_il_locale"] = B / A_loc
-for nome, C in INSIEMI.items():
-    if args.law=="two" and nome not in ("primo terzile","altri due terzili"):continue
-    k_loc = k_locale(C)
-    vinc = [(r, 0.0) for r in C]
-    th1, ev1, mult1 = risolvi(th_free, 1.0, vinc, nome + ", divario chiuso del tutto")
+R["unrestricted_equalisation"] = describe(th_free, ev, "equalisation with aggregates only")
+R["unrestricted_equalisation"]["ratio_to_local"] = B / A_loc
+for label, C in RESTRICTIONS.items():
+    if args.law=="two" and label not in ("bottom third","upper two thirds"):continue
+    k_loc = k_local(C)
+    limits = [(r, 0.0) for r in C]
+    th1, ev1, mult_closed = solve_restricted(th_free, 1.0, limits, label + ", gap closed")
     pts, th = [], th1
     phi = float(np.sqrt(B / ev1["KL"]))
     for step in range(10):
-        th, ev, mult = risolvi(th, phi, vinc, nome + ", costo del pareggio libero")
+        th, ev, mult = solve_restricted(th, phi, limits, label + ", cost of the unrestricted equalisation")
         pts.append((phi, float(ev["KL"])))
         if abs(ev["KL"] / B - 1) < 1e-7:
             break
@@ -445,27 +445,27 @@ for nome, C in INSIEMI.items():
             if g1 == g0:
                 break
             phi = p1 - g1 * (p1 - p0) / (g1 - g0)
-    if abs(ev["KL"]/B-1)>1.e-7 or min(mult+mult1)<-1.e-10:raise ValueError("Check budget or active sets")
+    if abs(ev["KL"]/B-1)>1.e-7 or min(mult+mult_closed)<-1.e-10:raise ValueError("Check budget or active sets")
     key="case"+str(len(thetas)//2)
     thetas[key+"_tie"]=th1
     thetas[key+"_budget"]=th
-    d = descrivi(th, ev, nome)
-    R["insiemi"][nome] = dict(costo_in_piu_non_lineare=float(ev1["KL"] / B - 1), costo_in_piu_locale=k_loc, residuo_non_lineare=float(1 - phi), residuo_locale=float(1 - 1 / np.sqrt(1 + k_loc)),
-                              moltiplicatori_a_divario_chiuso=mult1, moltiplicatori=mult, passi=len(pts), soluzione=d, soluzione_a_divario_chiuso=descrivi(th1, ev1, nome + ", divario chiuso"))
-    print(f"   => {nome}: costo in piu' per chiudere tutto il divario {100 * R['insiemi'][nome]['costo_in_piu_non_lineare']:.3f}% (locale {100 * k_loc:.3f}%); residuo a costo fermo {100 * (1 - phi):.4f}% (locale {100 * R['insiemi'][nome]['residuo_locale']:.4f}%)", flush=True)
+    d = describe(th, ev, label)
+    R["restrictions"][label] = dict(additional_cost_nonlinear=float(ev1["KL"] / B - 1), additional_cost_local=k_loc, remaining_share_nonlinear=float(1 - phi), remaining_share_local=float(1 - 1 / np.sqrt(1 + k_loc)),
+                                    multipliers_gap_closed=mult_closed, multipliers=mult, steps=len(pts), solution=d, solution_gap_closed=describe(th1, ev1, label + ", gap closed"))
+    print(f"   => {label}: additional cost to close the whole gap {100 * R['restrictions'][label]['additional_cost_nonlinear']:.3f}% (local {100 * k_loc:.3f}%); remaining share at fixed cost {100 * (1 - phi):.4f}% (local {100 * R['restrictions'][label]['remaining_share_local']:.4f}%)", flush=True)
 
-    if nome == "altri due terzili":
-        th_alti = th
+    if label == "upper two thirds":
+        th_upper = th
 if args.law=='two':
     (base/(tag+'.json')).write_text(json.dumps(R,indent=2))
-    np.savez(base/(tag+'.npz'),libero=th_free,**thetas)
+    np.savez(base/(tag+'.npz'),unrestricted=th_free,**thetas)
     sys.exit(0)
-c = INSIEMI["altri due terzili"][0]
+c = RESTRICTIONS["upper two thirds"][0]
 m_, s_ = float(c @ x_loc), float(np.sqrt(c @ S_loc @ c))
 h_loc = 0.9 * m_ - np.sqrt(0.19) * s_
-pts, h, th = [], h_loc, th_alti
+pts, h, th = [], h_loc, th_upper
 for step in range(10):
-    th, ev, mult = risolvi(th, 0.9, [(c, h)], "soglia al 90%")
+    th, ev, mult = solve_restricted(th, 0.9, [(c, h)], "90% threshold")
     pts.append((h, float(ev["KL"])))
     if abs(ev["KL"] / B - 1) < 1e-7:
         break
@@ -478,8 +478,8 @@ for step in range(10):
             break
         h = h1 - (k1 - B) * (h1 - h0) / (k1 - k0)
 if abs(ev["KL"]/B-1)>1.e-7: raise ValueError('90 percent budget mismatch')
-d = descrivi(th, ev, "soglia al 90%")
-R["soglia_90"] = dict(non_lineare=float(h), locale=float(h_loc), m=m_, s=s_, passi=len(pts), moltiplicatori=mult, soluzione=d)
-print(f"   => soglia al 90% sul differenziale dei terzili superiori: {h:.5f} punti per 1% (locale {h_loc:.5f}); tempo totale {time.time() - t0:.0f}s", flush=True)
+d = describe(th, ev, "90% threshold")
+R["threshold_90"] = dict(nonlinear=float(h), local=float(h_loc), m=m_, s=s_, steps=len(pts), multipliers=mult, solution=d)
+print(f"   => 90% threshold on the differential of the upper two thirds: {h:.5f} points per 1% (local {h_loc:.5f}); total time {time.time() - t0:.0f}s", flush=True)
 (base/(tag+'.json')).write_text(json.dumps(R,indent=2))
-np.savez(base/(tag+'.npz'),libero=th_free,soglia_90=th,**thetas)
+np.savez(base/(tag+'.npz'),unrestricted=th_free,threshold_90=th,**thetas)

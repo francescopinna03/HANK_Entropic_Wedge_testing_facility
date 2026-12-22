@@ -82,22 +82,19 @@ The calculations were run with Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0 and 
 
 ## Names used in the result files
 
-The keys of the JSON files and the messages of `check_sign.py` are in Italian.
-
-| In the files | In this document |
+| Name | Content |
 |---|---|
-| `primo terzile`, `altri due terzili` | band L, band U |
-| `ciascuna fascia`, `quote comuni` | restriction in each band, restriction on the average of the two bands with common weights |
-| `pareggio_libero` | equalisation without sign restriction |
-| `soluzione`, `soluzione_a_divario_chiuso` | solution at distance $`\mathcal{D}^{*}`$, equalisation with the restriction |
-| `divario`, `divario_riferimento` | difference between the responses of the two groups, the same in the reference |
-| `residuo_non_lineare`, `residuo_locale` | remaining share in the nonlinear and in the linearised problem |
-| `costo_in_piu_non_lineare`, `costo_in_piu_locale` | additional distance of the equalisation with the restriction, relative to $`\mathcal{D}^{*}`$ |
-| `carichi` | changes of the probability of a fall in the four cells (group 1 and L, 1 and U, 2 and L, 2 and U), in the units of `m`. In `ECV_extract.json`, the estimated loadings |
-| `soglia_90` | smallest change of the differential of band U when 90 percent of the difference is eliminated |
-| `moltiplicatori` | multipliers of the sign restrictions |
-| `massa_che_attraversa_la_soglia_punti` | households whose classification changes, in percent of the population |
-| `equilibrio_prodotto_pp`, `consumo_aggregato_pp` | discrepancies in output and in aggregate consumption, in percentage points |
+| `restrictions` | results by sign restriction: band L (`bottom third`), band U (`upper two thirds`), each band, average of the two bands with common weights |
+| `unrestricted_equalisation` | equalisation without sign restriction |
+| `solution`, `solution_gap_closed` | solution at distance $`\mathcal{D}^{*}`$, equalisation with the restriction |
+| `gap`, `reference_gap` | difference between the responses of the two groups, the same in the reference |
+| `remaining_share_nonlinear`, `remaining_share_local` | remaining share in the nonlinear and in the linearised problem |
+| `additional_cost_nonlinear`, `additional_cost_local` | additional distance of the equalisation with the restriction, relative to $`\mathcal{D}^{*}`$ |
+| `loadings` | changes of the probability of a fall in the four cells (group 1 and L, 1 and U, 2 and L, 2 and U), in the units of `m`. In `ECV_extract.json`, the estimated loadings |
+| `threshold_90` | smallest change of the differential of band U when 90 percent of the difference is eliminated |
+| `multipliers` | multipliers of the sign restrictions |
+| `reclassified_mass_pp` | households whose classification changes, in percent of the population |
+| `equilibrium_output_pp`, `aggregate_consumption_pp` | discrepancies in output and in aggregate consumption, in percentage points |
 
 ## Numerical checks and limits
 

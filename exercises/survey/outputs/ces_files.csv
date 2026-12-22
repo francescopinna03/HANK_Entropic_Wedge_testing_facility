@@ -1,15 +1,15 @@
-file,tipo,righe,prima_ondata,ultima_ondata
-ecb.CES_data_2020_monthly.en.csv,mensile,91133,4,12
-ecb.CES_data_2021_monthly.en.csv,mensile,143472,13,24
-ecb.CES_data_2021_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_2022_monthly.en.csv,mensile,223417,25,36
-ecb.CES_data_2022_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_2023_monthly.en.csv,mensile,240099,37,48
-ecb.CES_data_2023_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_2024_monthly.en.csv,mensile,252744,49,60
-ecb.CES_data_2024_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_2025_monthly.en.csv,mensile,247347,61,72
-ecb.CES_data_2025_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_2026_monthly.en.csv,mensile,176090,73,81
-ecb.CES_data_2026_quarterly.en.csv,"non mensile, non letto",,,
-ecb.CES_data_background.en.csv,"non mensile, non letto",,,
+file,type,rows,first_wave,last_wave
+ecb.CES_data_2020_monthly.en.csv,monthly,91133,4,12
+ecb.CES_data_2021_monthly.en.csv,monthly,143472,13,24
+ecb.CES_data_2021_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_2022_monthly.en.csv,monthly,223417,25,36
+ecb.CES_data_2022_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_2023_monthly.en.csv,monthly,240099,37,48
+ecb.CES_data_2023_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_2024_monthly.en.csv,monthly,252744,49,60
+ecb.CES_data_2024_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_2025_monthly.en.csv,monthly,247347,61,72
+ecb.CES_data_2025_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_2026_monthly.en.csv,monthly,176090,73,81
+ecb.CES_data_2026_quarterly.en.csv,"not monthly, not read",,,
+ecb.CES_data_background.en.csv,"not monthly, not read",,,

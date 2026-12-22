@@ -1,6 +1,6 @@
 # Specification 3: liquidity by initial income
 
-Scripts and aggregate results of the application to household surveys, 18-21 December 2026. It is the third of three exercises, after those of the folders `counterexample` and `annual_income`, and measures in the surveys the probabilities of a fall of income by liquidity and initial income that the folder `annual_income` studies in the model. The folder contains no microdata. The scripts of the folder `code` are those that were run, without later changes. Their names, messages and fields remain in Italian, because the scripts import one another by name and check one another's digests. The text files of the folder `outputs` are English translations of the originals, with the same numbers, and the originals are in the folder `spec3` of commit 0c756c6.
+Scripts and aggregate results of the application to household surveys, 18-21 December 2026. It is the third of three exercises, after those of the folders `counterexample` and `annual_income`, and measures in the surveys the probabilities of a fall of income by liquidity and initial income that the folder `annual_income` studies in the model. The folder contains no microdata. The scripts of the folder `code` are those that were run, without later changes. Their names and messages remain in Italian, because the scripts import one another by name and check one another's digests. The text files and the CSV tables of the folder `outputs` are English versions of the originals, with the same numbers, and the originals are in the folder `spec3` of commit 0c756c6.
 
 ## What is measured
 
@@ -71,21 +71,21 @@ The JSON files store every number of the runs. Those of the opening and of the c
 | `N_K2`, `N_K4` | household histories needed to tell the alternative from the reference with an error of 5% |
 | birth-death, free, README | classes of alternative models: transition rates between adjacent states, free transition probabilities, the two terms of the main README |
 
-### Names used in the scripts and in the data files
+### Names used in the scripts and in the JSON files
 
-| In the files | Meaning |
+The CSV tables have English names. The JSON files keep those written by the scripts, because the later scripts read them again.
+
+| In the scripts and in the JSON files | Meaning |
 |---|---|
 | `senza_bassa`, `senza_alta`, `con_bassa`, `con_alta` | the four cells, in the order given above |
 | `calo`, `aumento`, `media`, `perdita` | fall, rise, mean, job loss |
 | suffix `_ass` | direction in absolute terms, not relative to the aggregate |
 | `carichi`, `es`, `stima`, `rapporto` | loadings, standard error, estimate, ratio of estimate to standard error |
 | `principale`, `standardizzato`, `quote_modello` | primary contrast, liquidity contrast with common band shares, liquidity contrast with the shares of the model |
-| `variante`: `apertura`, `salto`, `base_2013` | equation of the opening, with a level shift up to 2008, on the years from 2009 only |
-| `esito`, `anno_tolto`, `regressori` | outcome, year left out, number of regressors |
-| `gruppo`, `ondate`, `risposte`, `rispondenti`, `quota` | group, waves, answers, respondents, weighted share |
-| `contrasto`: `fasce_`, `liquidita_`, `composizione` | contrasts between bands, between liquidity groups, difference due to the composition by band |
+| `apertura`, `salto`, `base_2013` | equation of the opening, with a level shift up to 2008, on the years from 2009 only |
+| `fasce_`, `liquidita_`, `composizione` | contrasts between bands, between liquidity groups, difference due to the composition by band |
 | `pareggio`, `rientro`, `divario`, `raggio` | equalisation, entry, gap, radius |
-| `terne`, `anni`, `quote` | sequences of three interviews, years, shares |
+| `terne`, `anni`, `quote`, `esito` | sequences of three interviews, years, shares, outcome |
 
 ## Running the scripts again
 
