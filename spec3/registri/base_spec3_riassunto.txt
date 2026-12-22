@@ -1,91 +1,91 @@
-SPECIFICAZIONE 3: CONTROLLO ESPLORATIVO SULLA BASE DEI REDDITI, RIASSUNTO
-Esplorativo, successivo all'apertura del 20 dicembre. Esecuzione unica: 21 dicembre 2026, dalle 12:43:54 alle 12:44:24. Disegno, impronta, seme e lettura registrati alle 12:42:57.
-Campione, carichi, covarianza e p dell'apertura, jackknife, statistiche e divario del controllo sulla dipendenza ritrovati (scarto massimo 5.6e-17).
-Punti per 1% di redditi da lavoro reali aggregati. Variante principale: equazione dell'apertura con un salto di livello per cella negli anni t fino al 2008 (base 2004). Variante secondaria: soli anni t dal 2009 (base 2013).
+SPECIFICATION 3: EXPLORATORY CHECK ON THE INCOME BASE, SUMMARY
+Exploratory, after the opening of 20 December. Single run: 21 December 2026, from 12:43:54 to 12:44:24. Design, SHA-256, seed and reading recorded at 12:42:57.
+Sample, loadings, covariance and p-value of the opening, jackknife, statistics and gap of the check on dependence recovered (largest discrepancy 5.6e-17).
+Points per 1% of real aggregate labour income. Main variant: equation of the opening with a level shift for each cell in the years t up to 2008 (2004 base). Secondary variant: only years t from 2009 (2013 base).
 
-1. BASI E SALTI DI LIVELLO
-   base 2004: 30443 terne, 5 anni, crescita aggregata media 2.72 | per cella [4059, 4121, 6029, 16234]
-   base 2013: 112412 terne, 15 anni, crescita aggregata media 0.46 | per cella [19717, 16738, 15991, 59966]
-   salti stimati fino al 2008, cali relativi     (senza_bassa, senza_alta, con_bassa, con_alta), punti: +0.09 (1.50)  +10.45 (1.71)  +3.61 (1.48)  +10.79 (1.30)
-   salti stimati fino al 2008, aumenti relativi  (senza_bassa, senza_alta, con_bassa, con_alta), punti: +6.28 (1.64)  +3.47 (1.13)  +10.07 (1.99)  +8.60 (1.67)
-   salti stimati fino al 2008, media di cella    (senza_bassa, senza_alta, con_bassa, con_alta), punti: -0.43 (3.09)  -5.56 (1.45)  +0.96 (4.07)  -5.71 (0.53)
-   salti stimati fino al 2008, cali assoluti     (senza_bassa, senza_alta, con_bassa, con_alta), punti: +1.51 (1.85)  +10.76 (2.20)  +4.95 (2.09)  +12.23 (1.22)
+1. BASES AND LEVEL SHIFTS
+   2004 base: 30443 sequences, 5 years, mean aggregate growth 2.72 | by cell [4059, 4121, 6029, 16234]
+   2013 base: 112412 sequences, 15 years, mean aggregate growth 0.46 | by cell [19717, 16738, 15991, 59966]
+   shifts estimated up to 2008, relative falls  (without_low, without_high, with_low, with_high), points: +0.09 (1.50)  +10.45 (1.71)  +3.61 (1.48)  +10.79 (1.30)
+   shifts estimated up to 2008, relative rises  (without_low, without_high, with_low, with_high), points: +6.28 (1.64)  +3.47 (1.13)  +10.07 (1.99)  +8.60 (1.67)
+   shifts estimated up to 2008, cell mean       (without_low, without_high, with_low, with_high), points: -0.43 (3.09)  -5.56 (1.45)  +0.96 (4.07)  -5.71 (0.53)
+   shifts estimated up to 2008, absolute falls  (without_low, without_high, with_low, with_high), points: +1.51 (1.85)  +10.76 (2.20)  +4.95 (2.09)  +12.23 (1.22)
 
-2. CARICHI DEI CALI RELATIVI PER CELLA (errore standard per anno; jackknife)
-   apertura       -0.409 (0.176; 0.201)  -0.236 (0.278; 0.345)  -0.086 (0.157; 0.193)  +0.371 (0.219; 0.247)
-   con il salto   -0.483 (0.161; 0.185)  -0.516 (0.219; 0.289)  -0.224 (0.161; 0.213)  +0.083 (0.102; 0.139)
-   solo base 2013 -0.463 (0.176; 0.201)  -0.468 (0.234; 0.312)  -0.061 (0.137; 0.167)  +0.013 (0.089; 0.120)
+2. LOADINGS OF RELATIVE FALLS BY CELL (standard error by year; jackknife)
+   opening        -0.409 (0.176; 0.201)  -0.236 (0.278; 0.345)  -0.086 (0.157; 0.193)  +0.371 (0.219; 0.247)
+   with the shift -0.483 (0.161; 0.185)  -0.516 (0.219; 0.289)  -0.224 (0.161; 0.213)  +0.083 (0.102; 0.139)
+   2013 base only -0.463 (0.176; 0.201)  -0.468 (0.234; 0.312)  -0.061 (0.137; 0.167)  +0.013 (0.089; 0.120)
 
-3. LE TRE STATISTICHE SUI CALI RELATIVI
-   Contrasto principale del protocollo (senza liquidita': fascia bassa meno alta)
-      apertura       stima -0.173 | per anno 0.282 (rapporto -0.61) | jackknife 0.330 (-0.52) | p del ricampionamento 0.604 | senza un anno: da -0.291 a +0.031; segno stabile: no; quota del 2011 nella varianza jackknife 36.3%
-      con il salto   stima +0.034 | per anno 0.203 (rapporto +0.17) | jackknife 0.262 (+0.13) | p del ricampionamento 0.895 | senza un anno: da -0.080 a +0.233; segno stabile: no; quota del 2011 nella varianza jackknife 54.6%
-      solo base 2013 stima +0.005 | per anno 0.216 (rapporto +0.02) | jackknife 0.280 (+0.02) | p del ricampionamento 0.987 | senza un anno: da -0.129 a +0.221; segno stabile: no; quota del 2011 nella varianza jackknife 55.6%
-      con il salto   lettura a: non distinguibile | tenuta al 5%: nessuna | base: dipende dalla base | spostamento +0.207, errore standard jackknife 0.165 (per anno 0.165), rapporto +1.25, oltre il valore critico: fino a 0.8
-      con il salto   p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.888 / 0.913 / 0.912 / 0.939; con salto 0.890 / 0.911 / 0.913 / 0.933 | spostamento 0.018 / 0.028 / 0.035 / 0.042
-      solo base 2013 lettura a: non distinguibile | tenuta al 5%: nessuna | base: dipende dalla base | spostamento +0.178, errore standard jackknife 0.203 (per anno 0.195), rapporto +0.88, oltre il valore critico: nessuna
-      solo base 2013 p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.988 / 0.988 / 0.988 / 0.992; con salto 0.983 / 0.991 / 0.994 / 0.993 | spostamento 0.344 / 0.399 / 0.458 / 0.547
-   Liquidita', stesse quote di fascia nei due gruppi
-      apertura       stima -0.513 | per anno 0.194 (rapporto -2.64) | jackknife 0.242 (-2.12) | p del ricampionamento 0.008 | senza un anno: da -0.704 a -0.414; segno stabile: si'; quota del 2011 nella varianza jackknife 59.3%
-      con il salto   stima -0.486 | per anno 0.198 (rapporto -2.46) | jackknife 0.253 (-1.92) | p del ricampionamento 0.009 | senza un anno: da -0.690 a -0.390; segno stabile: si'; quota del 2011 nella varianza jackknife 61.9%
-      solo base 2013 stima -0.455 | per anno 0.212 (rapporto -2.14) | jackknife 0.273 (-1.66) | p del ricampionamento 0.022 | senza un anno: da -0.677 a -0.346; segno stabile: si'; quota del 2011 nella varianza jackknife 61.6%
-      con il salto   lettura a: non distinguibile | tenuta al 5%: nessuna | base: non dipende dalla base | spostamento +0.027, errore standard jackknife 0.057 (per anno 0.051), rapporto +0.47, oltre il valore critico: nessuna
-      con il salto   p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.068 / 0.122 / 0.157 / 0.245; con salto 0.071 / 0.118 / 0.154 / 0.242 | spostamento 0.579 / 0.644 / 0.682 / 0.792
-      solo base 2013 lettura a: non distinguibile | tenuta al 5%: nessuna | base: non dipende dalla base | spostamento +0.058, errore standard jackknife 0.078 (per anno 0.067), rapporto +0.75, oltre il valore critico: nessuna
-      solo base 2013 p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.122 / 0.177 / 0.223 / 0.321; con salto 0.115 / 0.170 / 0.219 / 0.307 | spostamento 0.432 / 0.484 / 0.537 / 0.622
-   Liquidita', quote del modello liquid (esercizio C)
-      apertura       stima -0.678 | per anno 0.246 (rapporto -2.76) | jackknife 0.296 (-2.29) | p del ricampionamento 0.012 | senza un anno: da -0.892 a -0.577; segno stabile: si'; quota del 2011 nella varianza jackknife 49.2%
-      con il salto   stima -0.568 | per anno 0.219 (rapporto -2.59) | jackknife 0.284 (-2.00) | p del ricampionamento 0.007 | senza un anno: da -0.796 a -0.478; segno stabile: si'; quota del 2011 nella varianza jackknife 61.2%
-      solo base 2013 stima -0.475 | per anno 0.221 (rapporto -2.15) | jackknife 0.282 (-1.68) | p del ricampionamento 0.021 | senza un anno: da -0.698 a -0.369; segno stabile: si'; quota del 2011 nella varianza jackknife 58.1%
-      con il salto   lettura a: indicativo | tenuta al 5%: nessuna | base: non dipende dalla base | spostamento +0.111, errore standard jackknife 0.134 (per anno 0.120), rapporto +0.83, oltre il valore critico: nessuna
-      con il salto   p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.058 / 0.104 / 0.146 / 0.231; con salto 0.068 / 0.112 / 0.146 / 0.247 | spostamento 0.258 / 0.331 / 0.386 / 0.502
-      solo base 2013 lettura a: non distinguibile | tenuta al 5%: nessuna | base: non dipende dalla base | spostamento +0.203, errore standard jackknife 0.137 (per anno 0.130), rapporto +1.48, oltre il valore critico: fino a 0.0
-      solo base 2013 p simulati per autocorrelazione 0 / 0,3 / 0,5 / 0,8: rapporto jackknife senza salto nei dati generati 0.121 / 0.179 / 0.222 / 0.317; con salto 0.123 / 0.192 / 0.227 / 0.332 | spostamento 0.040 / 0.085 / 0.102 / 0.162
-   p simulati dell'apertura, dal controllo sulla dipendenza: standardizzato 0.051 / 0.096 / 0.124 / 0.163; quote del modello 0.037 / 0.080 / 0.103 / 0.142.
-   Valori critici simulati al 5% del rapporto jackknife: con il salto 2.22 / 2.58 / 2.91 / 3.35; solo base 2013 2.27 / 2.69 / 3.06 / 3.44. Dello spostamento: 1.15 / 1.19 / 1.22 / 1.24; 1.47 / 1.57 / 1.61 / 1.73.
-   Il p del ricampionamento non tiene conto della correlazione fra anni.
+3. THE THREE STATISTICS ON RELATIVE FALLS
+   Primary contrast of the protocol (without liquidity: lower minus upper band)
+      opening        estimate -0.173 | by year 0.282 (ratio -0.61) | jackknife 0.330 (-0.52) | bootstrap p-value 0.604 | without one year: from -0.291 to +0.031; stable sign: no; share of 2011 in the jackknife variance 36.3%
+      with the shift estimate +0.034 | by year 0.203 (ratio +0.17) | jackknife 0.262 (+0.13) | bootstrap p-value 0.895 | without one year: from -0.080 to +0.233; stable sign: no; share of 2011 in the jackknife variance 54.6%
+      2013 base only estimate +0.005 | by year 0.216 (ratio +0.02) | jackknife 0.280 (+0.02) | bootstrap p-value 0.987 | without one year: from -0.129 to +0.221; stable sign: no; share of 2011 in the jackknife variance 55.6%
+      with the shift reading a: not distinguishable | holds at 5%: never | base: depends on the base | displacement +0.207, jackknife standard error 0.165 (by year 0.165), ratio +1.25, beyond the critical value: up to 0.8
+      with the shift simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.888 / 0.913 / 0.912 / 0.939; with a shift 0.890 / 0.911 / 0.913 / 0.933 | displacement 0.018 / 0.028 / 0.035 / 0.042
+      2013 base only reading a: not distinguishable | holds at 5%: never | base: depends on the base | displacement +0.178, jackknife standard error 0.203 (by year 0.195), ratio +0.88, beyond the critical value: never
+      2013 base only simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.988 / 0.988 / 0.988 / 0.992; with a shift 0.983 / 0.991 / 0.994 / 0.993 | displacement 0.344 / 0.399 / 0.458 / 0.547
+   Liquidity, same band shares in the two groups
+      opening        estimate -0.513 | by year 0.194 (ratio -2.64) | jackknife 0.242 (-2.12) | bootstrap p-value 0.008 | without one year: from -0.704 to -0.414; stable sign: yes; share of 2011 in the jackknife variance 59.3%
+      with the shift estimate -0.486 | by year 0.198 (ratio -2.46) | jackknife 0.253 (-1.92) | bootstrap p-value 0.009 | without one year: from -0.690 to -0.390; stable sign: yes; share of 2011 in the jackknife variance 61.9%
+      2013 base only estimate -0.455 | by year 0.212 (ratio -2.14) | jackknife 0.273 (-1.66) | bootstrap p-value 0.022 | without one year: from -0.677 to -0.346; stable sign: yes; share of 2011 in the jackknife variance 61.6%
+      with the shift reading a: not distinguishable | holds at 5%: never | base: does not depend on the base | displacement +0.027, jackknife standard error 0.057 (by year 0.051), ratio +0.47, beyond the critical value: never
+      with the shift simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.068 / 0.122 / 0.157 / 0.245; with a shift 0.071 / 0.118 / 0.154 / 0.242 | displacement 0.579 / 0.644 / 0.682 / 0.792
+      2013 base only reading a: not distinguishable | holds at 5%: never | base: does not depend on the base | displacement +0.058, jackknife standard error 0.078 (by year 0.067), ratio +0.75, beyond the critical value: never
+      2013 base only simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.122 / 0.177 / 0.223 / 0.321; with a shift 0.115 / 0.170 / 0.219 / 0.307 | displacement 0.432 / 0.484 / 0.537 / 0.622
+   Liquidity, shares of the liquid model (exercise C)
+      opening        estimate -0.678 | by year 0.246 (ratio -2.76) | jackknife 0.296 (-2.29) | bootstrap p-value 0.012 | without one year: from -0.892 to -0.577; stable sign: yes; share of 2011 in the jackknife variance 49.2%
+      with the shift estimate -0.568 | by year 0.219 (ratio -2.59) | jackknife 0.284 (-2.00) | bootstrap p-value 0.007 | without one year: from -0.796 to -0.478; stable sign: yes; share of 2011 in the jackknife variance 61.2%
+      2013 base only estimate -0.475 | by year 0.221 (ratio -2.15) | jackknife 0.282 (-1.68) | bootstrap p-value 0.021 | without one year: from -0.698 to -0.369; stable sign: yes; share of 2011 in the jackknife variance 58.1%
+      with the shift reading a: indicative | holds at 5%: never | base: does not depend on the base | displacement +0.111, jackknife standard error 0.134 (by year 0.120), ratio +0.83, beyond the critical value: never
+      with the shift simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.058 / 0.104 / 0.146 / 0.231; with a shift 0.068 / 0.112 / 0.146 / 0.247 | displacement 0.258 / 0.331 / 0.386 / 0.502
+      2013 base only reading a: not distinguishable | holds at 5%: never | base: does not depend on the base | displacement +0.203, jackknife standard error 0.137 (by year 0.130), ratio +1.48, beyond the critical value: up to 0.0
+      2013 base only simulated p-values by autocorrelation 0 / 0.3 / 0.5 / 0.8: jackknife ratio without a shift in the generated data 0.121 / 0.179 / 0.222 / 0.317; with a shift 0.123 / 0.192 / 0.227 / 0.332 | displacement 0.040 / 0.085 / 0.102 / 0.162
+   Simulated p-values of the opening, from the check on dependence: standardised 0.051 / 0.096 / 0.124 / 0.163; model shares 0.037 / 0.080 / 0.103 / 0.142.
+   Simulated 5% critical values of the jackknife ratio: with the shift 2.22 / 2.58 / 2.91 / 3.35; 2013 base only 2.27 / 2.69 / 3.06 / 3.44. Of the displacement: 1.15 / 1.19 / 1.22 / 1.24; 1.47 / 1.57 / 1.61 / 1.73.
+   The bootstrap p-value does not account for correlation across years.
 
-4. DIVARIO MINIMO, RIFERIMENTO E G (classe di nascita e morte, griglia 480, conversione sui redditi, quote del modello)
-   liquid due gruppi    raggio 2 e raggio 3 | apertura: per anno 51.9% e 10.8% (riferimento a 2.78), jackknife 30.0% e 0.2% (a 2.29) | con il salto: per anno 68.5% e 16.4% (riferimento a 3.18), jackknife 37.4% e 0.6% (a 2.59) | solo base 2013: per anno 43.2% e 4.2% (riferimento a 2.84), jackknife 19.0% e 0.0% (a 2.29)
-   liquid quattro celle raggio 2 e raggio 3 | apertura: per anno 53.5% e 11.1% (riferimento a 2.84), jackknife 32.6% e 1.2% (a 2.48) | con il salto: per anno 69.7% e 16.5% (riferimento a 3.41), jackknife 38.2% e 0.8% (a 2.79) | solo base 2013: per anno 43.2% e 4.5% (riferimento a 2.87), jackknife 19.6% e -0.0% (a 2.41)
-   total  due gruppi    raggio 2 e raggio 3 | apertura: per anno 27.8% e 8.0% (riferimento a 2.80), jackknife 21.5% e 3.3% (a 2.48) | con il salto: per anno 31.2% e 13.0% (riferimento a 3.22), jackknife 23.8% e 6.6% (a 2.73) | solo base 2013: per anno 24.0% e 7.7% (riferimento a 2.83), jackknife 17.3% e 2.6% (a 2.38)
-   total  quattro celle raggio 2 e raggio 3 | apertura: per anno 33.3% e 14.3% (riferimento a 2.84), jackknife 25.0% e 7.7% (a 2.48) | con il salto: per anno 39.3% e 20.7% (riferimento a 3.41), jackknife 29.4% e 11.8% (a 2.79) | solo base 2013: per anno 30.3% e 14.7% (riferimento a 2.87), jackknife 22.5% e 7.9% (a 2.41)
-   Costo del pareggio in piu' rispetto ai soli aggregati, due gruppi, raggio 2, liquid: apertura per anno +152%, jackknife +84% | con il salto per anno +193%, jackknife +103% | solo base 2013 per anno +120%, jackknife +50%
-   Costo del pareggio in piu' rispetto ai soli aggregati, due gruppi, raggio 2, total: apertura per anno +69%, jackknife +53% | con il salto per anno +79%, jackknife +59% | solo base 2013 per anno +60%, jackknife +42%
-   G attorno al riferimento, raggio 2, liquid: apertura 1.0002 (per anno), 1.0000 (jackknife) | con il salto 1.0000 (per anno), 1.0000 (jackknife) | solo base 2013 1.0000 (per anno), 1.0000 (jackknife)
-   G attorno al riferimento, raggio 2, total: apertura 1.0697 (per anno), 1.0448 (jackknife) | con il salto 1.0963 (per anno), 1.0573 (jackknife) | solo base 2013 1.0757 (per anno), 1.0417 (jackknife)
-   Spostamento del centro (distanza fra i carichi della variante e quelli dell'apertura, nella metrica dell'apertura): con il salto 1.49 con quattro celle e 1.32 con due gruppi (jackknife; per anno 1.76 e 1.50); solo base 2013 1.56 e 1.50 (1.74 e 1.68).
-   Solo segno, liquid: contrasto al pareggio meno costoso +0.2561; distanza della stima in errori standard jackknife: apertura 3.18 | con il salto 2.93 | solo base 2013 2.60
-   Solo segno, total: contrasto al pareggio meno costoso +0.5296; distanza della stima in errori standard jackknife: apertura 4.31 | con il salto 4.01 | solo base 2013 3.60
+4. SMALLEST REMAINING GAP, REFERENCE AND G (birth-death class, grid 480, conversion by income, model shares)
+   liquid two groups  radius 2 and radius 3 | opening: by year 51.9% and 10.8% (reference at 2.78), jackknife 30.0% and 0.2% (at 2.29) | with the shift: by year 68.5% and 16.4% (reference at 3.18), jackknife 37.4% and 0.6% (at 2.59) | 2013 base only: by year 43.2% and 4.2% (reference at 2.84), jackknife 19.0% and 0.0% (at 2.29)
+   liquid four cells  radius 2 and radius 3 | opening: by year 53.5% and 11.1% (reference at 2.84), jackknife 32.6% and 1.2% (at 2.48) | with the shift: by year 69.7% and 16.5% (reference at 3.41), jackknife 38.2% and 0.8% (at 2.79) | 2013 base only: by year 43.2% and 4.5% (reference at 2.87), jackknife 19.6% and -0.0% (at 2.41)
+   total  two groups  radius 2 and radius 3 | opening: by year 27.8% and 8.0% (reference at 2.80), jackknife 21.5% and 3.3% (at 2.48) | with the shift: by year 31.2% and 13.0% (reference at 3.22), jackknife 23.8% and 6.6% (at 2.73) | 2013 base only: by year 24.0% and 7.7% (reference at 2.83), jackknife 17.3% and 2.6% (at 2.38)
+   total  four cells  radius 2 and radius 3 | opening: by year 33.3% and 14.3% (reference at 2.84), jackknife 25.0% and 7.7% (at 2.48) | with the shift: by year 39.3% and 20.7% (reference at 3.41), jackknife 29.4% and 11.8% (at 2.79) | 2013 base only: by year 30.3% and 14.7% (reference at 2.87), jackknife 22.5% and 7.9% (at 2.41)
+   Additional cost of equalisation relative to aggregates only, two groups, radius 2, liquid: opening by year +152%, jackknife +84% | with the shift by year +193%, jackknife +103% | 2013 base only by year +120%, jackknife +50%
+   Additional cost of equalisation relative to aggregates only, two groups, radius 2, total: opening by year +69%, jackknife +53% | with the shift by year +79%, jackknife +59% | 2013 base only by year +60%, jackknife +42%
+   G around the reference, radius 2, liquid: opening 1.0002 (by year), 1.0000 (jackknife) | with the shift 1.0000 (by year), 1.0000 (jackknife) | 2013 base only 1.0000 (by year), 1.0000 (jackknife)
+   G around the reference, radius 2, total: opening 1.0697 (by year), 1.0448 (jackknife) | with the shift 1.0963 (by year), 1.0573 (jackknife) | 2013 base only 1.0757 (by year), 1.0417 (jackknife)
+   Displacement of the centre (distance between the loadings of the variant and those of the opening, in the metric of the opening): with the shift 1.49 with four cells and 1.32 with two groups (jackknife; by year 1.76 and 1.50); 2013 base only 1.56 and 1.50 (1.74 and 1.68).
+   Sign only, liquid: contrast at the least costly equalisation +0.2561; distance of the estimate in jackknife standard errors: opening 3.18 | with the shift 2.93 | 2013 base only 2.60
+   Sign only, total: contrast at the least costly equalisation +0.5296; distance of the estimate in jackknife standard errors: opening 4.31 | with the shift 4.01 | 2013 base only 3.60
 
-5. ALTRI ESITI, DESCRITTIVI (stima, errore standard per anno e jackknife, rapporto con il jackknife)
-   aumenti relativi  standardizzato  apertura +0.479 (0.148; 0.174; +2.75) | con il salto +0.590 (0.123; 0.152; +3.88) | solo base 2013 +0.643 (0.131; 0.163; +3.94)
-   aumenti relativi  principale      apertura +0.286 (0.277; 0.313; +0.91) | con il salto +0.240 (0.269; 0.309; +0.78) | solo base 2013 +0.225 (0.296; 0.339; +0.66)
-   aumenti relativi  quote_modello   apertura +0.753 (0.189; 0.243; +3.10) | con il salto +0.838 (0.177; 0.229; +3.66) | solo base 2013 +0.835 (0.195; 0.256; +3.26)
-   media di cella    standardizzato  apertura +0.339 (0.120; 0.137; +2.47) | con il salto +0.351 (0.120; 0.150; +2.34) | solo base 2013 +0.418 (0.122; 0.152; +2.75)
-   media di cella    principale      apertura +0.572 (0.234; 0.267; +2.14) | con il salto +0.468 (0.196; 0.234; +2.00) | solo base 2013 +0.501 (0.206; 0.243; +2.07)
-   media di cella    quote_modello   apertura +0.655 (0.182; 0.210; +3.12) | con il salto +0.603 (0.157; 0.191; +3.15) | solo base 2013 +0.556 (0.161; 0.194; +2.86)
-   cali assoluti     standardizzato  apertura -0.444 (0.214; 0.265; -1.68) | con il salto -0.400 (0.215; 0.275; -1.46) | solo base 2013 -0.382 (0.229; 0.295; -1.29)
-   cali assoluti     principale      apertura +0.276 (0.263; 0.315; +0.88) | con il salto +0.463 (0.202; 0.263; +1.76) | solo base 2013 +0.402 (0.207; 0.269; +1.49)
-   cali assoluti     quote_modello   apertura -0.388 (0.271; 0.331; -1.17) | con il salto -0.264 (0.242; 0.315; -0.84) | solo base 2013 -0.205 (0.255; 0.332; -0.62)
+5. OTHER OUTCOMES, DESCRIPTIVE (estimate, standard error by year and jackknife, ratio with the jackknife)
+   relative rises  standardised  opening +0.479 (0.148; 0.174; +2.75) | with the shift +0.590 (0.123; 0.152; +3.88) | 2013 base only +0.643 (0.131; 0.163; +3.94)
+   relative rises  primary       opening +0.286 (0.277; 0.313; +0.91) | with the shift +0.240 (0.269; 0.309; +0.78) | 2013 base only +0.225 (0.296; 0.339; +0.66)
+   relative rises  model_shares  opening +0.753 (0.189; 0.243; +3.10) | with the shift +0.838 (0.177; 0.229; +3.66) | 2013 base only +0.835 (0.195; 0.256; +3.26)
+   cell mean       standardised  opening +0.339 (0.120; 0.137; +2.47) | with the shift +0.351 (0.120; 0.150; +2.34) | 2013 base only +0.418 (0.122; 0.152; +2.75)
+   cell mean       primary       opening +0.572 (0.234; 0.267; +2.14) | with the shift +0.468 (0.196; 0.234; +2.00) | 2013 base only +0.501 (0.206; 0.243; +2.07)
+   cell mean       model_shares  opening +0.655 (0.182; 0.210; +3.12) | with the shift +0.603 (0.157; 0.191; +3.15) | 2013 base only +0.556 (0.161; 0.194; +2.86)
+   absolute falls  standardised  opening -0.444 (0.214; 0.265; -1.68) | with the shift -0.400 (0.215; 0.275; -1.46) | 2013 base only -0.382 (0.229; 0.295; -1.29)
+   absolute falls  primary       opening +0.276 (0.263; 0.315; +0.88) | with the shift +0.463 (0.202; 0.263; +1.76) | 2013 base only +0.402 (0.207; 0.269; +1.49)
+   absolute falls  model_shares  opening -0.388 (0.271; 0.331; -1.17) | with the shift -0.264 (0.242; 0.315; -0.84) | 2013 base only -0.205 (0.255; 0.332; -0.62)
 
-6. LETTURA CON LE REGOLE REGISTRATE
-   Liquidita'. Il contrasto a quote comuni passa da -0.513 a -0.486 con il salto e a -0.455 con i soli anni a base 2013; lo spostamento (+0.027) non si distingue da zero. Per la regola d non dipende dalla base.
-   Con le quote del modello passa da -0.678 a -0.568 e a -0.475; lo spostamento (+0.111) non si distingue con il salto e supera il valore critico solo senza autocorrelazione con i soli anni a base 2013.
-   Il segno e' lo stesso in tutte le stime senza un anno, in tutte e tre le specificazioni.
-   La precisione non migliora. Con il jackknife il rapporto del contrasto a quote comuni scende da -2.12 a -1.92: per la regola a passa da indicativo a non distinguibile, per 0.08. Con le quote del modello resta indicativo, a -2.00.
-   Nessun contrasto arriva al 5% contro i valori critici simulati. p simulati con il salto: da 0,07 a 0,25 a quote comuni, da 0,06 a 0,25 con le quote del modello.
-   Fascia di reddito. Il contrasto principale passa da -0.173 a +0.034: cambia segno e per la regola d dipende dalla base. Lo spostamento (+0.207) supera il valore critico a tutte le autocorrelazioni (p simulato da 0,018 a 0,042).
-   Resta non distinguibile da zero, come all'apertura. Il carico della cella con liquidita' e fascia alta scende da 0,371 a 0,083.
-   Salti di livello: negli anni a base 2004 i cali relativi sono piu' frequenti di circa 10,5 punti nelle due celle di fascia alta e di 3,6 in quella con liquidita' e fascia bassa; nessun salto nella cella senza liquidita' e fascia bassa.
-   2011. La sua quota nella varianza jackknife non scende: a quote comuni 59.3% all'apertura, 61.9% con il salto, 61.6% con i soli anni a base 2013. Il cambio di base non spiega l'influenza del 2011.
-   Divario minimo, due gruppi, raggio 2, jackknife: liquid 30.0% all'apertura, 37.4% con il salto, 19.0% con i soli anni a base 2013; total 21.5%, 23.8% e 17.3%.
-   Con la covarianza per anno: liquid 51.9%, 68.5% e 43.2%; total 27.8%, 31.2% e 24.0%. Il riferimento resta fuori dal raggio 2 in tutte le specificazioni e con le due covarianze.
-   Il centro dell'esercizio C dipende dalla specificazione: i carichi si spostano di 1,3-1,8 unita' nella metrica dell'apertura. Il segno della liquidita' no.
-   Limiti: 20 anni, 5 dei quali a base 2004; variante secondaria con 15 anni; un solo disegno delle scosse nella simulazione; valori critici con incertezza di 0,05-0,1; problema locale; ipotesi di invarianza.
+6. READING WITH THE RECORDED RULES
+   Liquidity. The contrast with common shares moves from -0.513 to -0.486 with the shift and to -0.455 with the years on the 2013 base only; the displacement (+0.027) is not distinguishable from zero. By rule d it does not depend on the base.
+   With the model shares it moves from -0.678 to -0.568 and to -0.475; the displacement (+0.111) is not distinguishable with the shift and, with the years on the 2013 base only, exceeds the critical value only without autocorrelation.
+   The sign is the same in all the estimates without one year, in all three specifications.
+   Precision does not improve. With the jackknife the ratio of the contrast with common shares falls from -2.12 to -1.92: by rule a it moves from indicative to not distinguishable, by 0.08. With the model shares it remains indicative, at -2.00.
+   No contrast reaches 5% against the simulated critical values. Simulated p-values with the shift: from 0.07 to 0.25 with common shares, from 0.06 to 0.25 with the model shares.
+   Income band. The primary contrast moves from -0.173 to +0.034: it changes sign and by rule d it depends on the base. The displacement (+0.207) exceeds the critical value at all autocorrelations (simulated p-value from 0.018 to 0.042).
+   It remains not distinguishable from zero, as at the opening. The loading of the cell with liquidity and upper band falls from 0.371 to 0.083.
+   Level shifts: in the years on the 2004 base relative falls are more frequent by about 10.5 points in the two upper-band cells and by 3.6 in the cell with liquidity and lower band; no shift in the cell without liquidity and lower band.
+   2011. Its share in the jackknife variance does not fall: with common shares 59.3% at the opening, 61.9% with the shift, 61.6% with the years on the 2013 base only. The change of base does not explain the influence of 2011.
+   Smallest remaining gap, two groups, radius 2, jackknife: liquid 30.0% at the opening, 37.4% with the shift, 19.0% with the years on the 2013 base only; total 21.5%, 23.8% and 17.3%.
+   With the covariance by year: liquid 51.9%, 68.5% and 43.2%; total 27.8%, 31.2% and 24.0%. The reference remains outside radius 2 in all the specifications and with both covariances.
+   The centre of exercise C depends on the specification: the loadings move by 1.3-1.8 units in the metric of the opening. The sign of liquidity does not.
+   Limits: 20 years, 5 of which on the 2004 base; secondary variant with 15 years; a single design of the disturbances in the simulation; critical values with an uncertainty of 0.05-0.1; local problem; invariance assumption.
 
-7. VERIFICHE DOPO L'ESECUZIONE (dai file salvati e dal modello; microdati non riaperti)
-   36 righe di statistiche ricalcolate dalle stime senza un anno e dalle covarianze salvate: scarto sotto 1e-15. Divario minimo delle due varianti con ottimizzazione diretta: 32 righe, scarto 2,3e-13.
-   Impronte degli script invariate dopo l'esecuzione.
+7. CHECKS AFTER THE RUN (from the saved files and from the model; microdata not reopened)
+   36 rows of statistics recomputed from the estimates without one year and from the saved covariances: discrepancy below 1e-15. Smallest remaining gap of the two variants by direct optimisation: 32 rows, discrepancy 2.3e-13.
+   SHA-256 of the scripts unchanged after the run.
 
-File: base_spec3_risultati.json, base_spec3_anni.csv; script base_spec3.py
+Files: base_spec3_risultati.json, base_spec3_anni.csv; script base_spec3.py

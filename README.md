@@ -344,9 +344,19 @@ The microdata are read from the folder `ces` under `HANK_DATA` when the monthly 
 | `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
 | `run_data.py` | collection of the data and descriptive checks |
 
+### Exercises on the income process
+
+Three folders ask which information on household income supports the conclusions of the model on the distribution of consumption responses. They use the model of commit 33a4886, and each has its own README with results, files, commands and limits.
+
+| Folder | Content |
+|---|---|
+| `controesempio/` (counterexample) | an alternative model with the same aggregate consumption, average income by wealth group and 16 probabilities of a rise and of a fall of income as the reference, in which the ranking of the consumption responses of the two groups is reversed |
+| `redditi_annui/` (annual income) | the distance of the alternatives in which the two groups respond equally, when the risk of a fall of annual income is restricted in one income band |
+| `spec3/` (survey application) | probabilities of a fall of income by liquidity and initial income, and their relation with aggregate labour income, in the Spanish Encuesta de Condiciones de Vida, and stated probabilities by the same cells in the ECB Consumer Expectations Survey |
+
 ### Earlier versions kept in the code
 
-Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/nota_codice.pdf` describes the former in Italian.
+Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/nota_codice.pdf` describes the former, and `docs/appendice_numerica_toy.pdf` is an earlier numerical appendix on the same version.
 
 ## References
 

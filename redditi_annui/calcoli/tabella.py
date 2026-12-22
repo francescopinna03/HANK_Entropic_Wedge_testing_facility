@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--out", type=Path, default=Path(__file__).parent / "outputs")
 directory = parser.parse_args().out
 names = ("primo terzile", "altri due terzili")
+labels = {"apertura": "opening", "salto": "shift up to 2008", "base_2013": "years from 2009"}
 
 
 def read(name):
@@ -51,9 +52,9 @@ def pct(pair):
     return " ".join(f"{100*x:8.4f}" for x in pair)
 
 
-print("              Residuo in % del divario iniziale. B = primo terzile, H = altri due insieme")
-print("                    NL 120×40      locale 120×40     locale 480×64       KL(H)/KL(B)    m/s locale")
-print("classe cal.          B        H         B        H         B        H      pareggio          B      H")
+print("              Remaining share of the initial gap, in %. L = bottom third, U = upper two thirds")
+print("                nonlinear 120×40   local 120×40     local 480×64       KL(U)/KL(L)     local m/s")
+print("class  cal.          L        U         L        U         L        U    equalisation        L      U")
 for law in ("bd", "two"):
     for cal in ("liquid", "total"):
         r = read(f"{law}_{cal}_120_40")
@@ -77,19 +78,19 @@ for law in ("bd", "two"):
                 alt = dynamic["insiemi"][key]["residuo_non_lineare"]
                 assert round(alt*100,2)==round(nonlin[i]*100,2)
         else:
-            print("  Soglia al 90% (locale, NL)", *(round(r["soglia_90"][k],6) for k in ("locale","non_lineare")))
-            print("  Massimo scarto sul prodotto in pp", max(x["equilibrio_prodotto_pp"] for x in sols))
-            print("  Massa massima riclassificata in pp", max(x["massa_che_attraversa_la_soglia_punti"] for x in sols))
+            print("  90% threshold (local, nonlinear)", *(round(r["soglia_90"][k],6) for k in ("locale","non_lineare")))
+            print("  Largest discrepancy in output, pp", max(x["equilibrio_prodotto_pp"] for x in sols))
+            print("  Largest reclassified mass, pp", max(x["massa_che_attraversa_la_soglia_punti"] for x in sols))
             if cal=="liquid":
-                print("  Quota della terza cella",r["cell_masses"][2])
+                print("  Share of the third cell",r["cell_masses"][2])
                 pooled=r["insiemi"]["quote comuni"]
-                print("  Carichi della terza cella a costo fisso e al pareggio", *(pooled[k]["carichi"][2] for k in ("soluzione","soluzione_a_divario_chiuso")))
+                print("  Loadings of the third cell at fixed cost and at the equalisation", *(pooled[k]["carichi"][2] for k in ("soluzione","soluzione_a_divario_chiuso")))
 
-print("\nSpagna. Stime ed errori standard jackknife dai risultati aggregati già disponibili")
+print("\nSpain. Estimates and jackknife standard errors from the saved aggregate results")
 for name, r in read("ECV_estratto").items():
     b, V = r["carichi"], r["covarianza_jackknife"]
     def contrast(w):
         estimate = sum(x*y for x,y in zip(w,b))
         variance = sum(w[i]*V[i][j]*w[j] for i in range(4) for j in range(4))
         return f"{estimate:.3f} ({math.sqrt(variance):.3f})"
-    print(f"{name:10s} quote comuni {contrast([1/3,2/3,-1/3,-2/3])}, fascia H {contrast([0,1,0,-1])}")
+    print(f"{labels[name]:22s} common weights {contrast([1/3,2/3,-1/3,-2/3])}, band U {contrast([0,1,0,-1])}")
