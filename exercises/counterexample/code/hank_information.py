@@ -2,12 +2,6 @@
 import numpy as np
 
 def household_derivatives(m, ss, initial, rates, x):
-    """Adjoints of the EGM and lottery recursions, with x and r independent.
-
-    Each row corresponds to one date of unnormalised cohort consumption.
-    Columns correspond to r, x and the cohort's row-stochastic transition path.
-    Kernel derivatives are later projected onto feasible tangent spaces.
-    """
     P, A, Z = m.PI0, m.AGRID, m.Y
     T, n, k = len(rates), len(A), len(Z)
     shape = T, n, k

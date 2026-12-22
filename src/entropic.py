@@ -15,12 +15,6 @@ def block_slices(K):
 
 
 def omega_inv_diag(qb, sigma_r, n_eff=1.0):
-    """Diagonal of Omega^{-1}, length n = T*(1+K).
-    The pinned idiosyncratic prior of eq. I.10 is per capita (Lemma 9.1). Notice that
-    the population KL of a deterministic tilt is N times the individual one.
-    Cross-layer comparability therefore requires the effective
-    number of independent idiosyncratic histories disciplined by the
-    data, n_eff:  Omega_k^{-1} = n_eff * qbar_k * I_T."""
     K = len(qb)
     d = np.empty(T * (1 + K))
     d[:T] = sigma_r ** -2
@@ -136,10 +130,8 @@ def resolving(P, alpha=0.05): #resolution at level alpha iff argmin_b P[l,:] = l
     return ok
 
 
-# pairwise attribution (Oss. 10.6). contrasts s_k - s_j under the null
+# pairwise attribution (Remark 10.6). contrasts s_k - s_j under the null
 def pairwise_pvals(r, Qs, Q_tot):
-    """pi[k,j] = Pr_null( s_k(xi)-s_j(xi) >= s_k(r)-s_j(r) ), Imhof at zero
-    of (Q_k - Q_j) - d_obs * Q_tot.  Diagonal set to 0."""
     B = len(Qs)
     s = np.array([(r @ Q @ r) / (r @ Q_tot @ r) for Q in Qs])
     pi = np.zeros((B, B))
