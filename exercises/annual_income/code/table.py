@@ -86,6 +86,23 @@ for law in ("bd", "two"):
                 pooled=r["restrictions"]["common weights"]
                 print("  Loadings of the third cell at fixed cost and at the equalisation", *(pooled[k]["loadings"][2] for k in ("solution","solution_gap_closed")))
 
+for cal in ("liquid", "total"):
+    coarse, fine = (read(f"free_{cal}_{grid}_local") for grid in ("120_40", "480_64"))
+    local, high = ([r["restrictions"][key]["remaining_share_local"] for key in names] for r in (coarse, fine))
+    ms = [math.sqrt(coarse["restrictions"][key]["additional_cost_local"]) for key in names]
+    print(f"{'free':6s} {cal:6s} {'':17s} {pct(local)} {pct(high)} {'':20s} {ms[0]:5.3f} {ms[1]:5.3f}")
+    assert all(pair[1] > pair[0] for pair in (local, high))
+
+print("\n              Linearised problem, 120×40: m and s by band")
+print("class  cal.        m(L)    s(L)    m(U)    s(U)")
+for law in ("bd", "two", "free"):
+    for cal in ("liquid", "total"):
+        r = read(f"{law}_{cal}_120_40" + ("_local" if law == "free" else ""))
+        x = r["loadings_local_equalisation"]
+        m = [x[0]-x[2], x[1]-x[3]]
+        s = [m[i]/math.sqrt(r["restrictions"][key]["additional_cost_local"]) for i, key in enumerate(names)]
+        print(f"{law:6s} {cal:6s} {m[0]:7.3f} {s[0]:7.3f} {m[1]:7.3f} {s[1]:7.3f}")
+
 print("\nSpain. Estimates and jackknife standard errors from the saved aggregate results")
 for name, r in read("ECV_extract").items():
     b, V = r["loadings"], r["jackknife_covariance"]

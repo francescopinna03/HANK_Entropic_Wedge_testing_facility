@@ -1,0 +1,50 @@
+{
+  "calibration": "liquid",
+  "grid": 120,
+  "quarters": 40,
+  "income_growth": 0.47849404296331777,
+  "reference_gap": 0.14042749800007304,
+  "A_local": 9.993975836648599e-06,
+  "loadings_local_equalisation": [
+    0.008790895605307788,
+    0.2411666612350415,
+    -0.027843947301108445,
+    -0.11406893027561948
+  ],
+  "restrictions": {
+    "upper two thirds": {
+      "additional_cost_local": 0.5925527330318933,
+      "remaining_share_local": 0.2075842679162836
+    },
+    "bottom third": {
+      "additional_cost_local": 0.0012412530998522555,
+      "remaining_share_local": 0.0006200493809342955
+    },
+    "each band": {
+      "additional_cost_local": 0.5979526221294081,
+      "remaining_share_local": 0.20892428828217158
+    },
+    "common weights": {
+      "additional_cost_local": 0.30368975901475054,
+      "remaining_share_local": 0.12418400384973227
+    }
+  },
+  "law": "free",
+  "dynamic": false,
+  "cell_masses": [
+    0.3148406369682094,
+    0.2817987284780654,
+    0.018492696365123858,
+    0.38486793818860443
+  ],
+  "baseline": [
+    0.4429540187552261,
+    0.30252652075515307
+  ],
+  "F_ref": [
+    15.94777350065688,
+    22.02449461508611,
+    27.551242346276776,
+    33.415548031563034
+  ]
+}

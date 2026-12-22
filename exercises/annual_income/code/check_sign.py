@@ -2,7 +2,7 @@
 Adaptation of segno_nonlineare_spec3.py. The model path and output folder are explicit.
 The script reconstructs the historical distribution, including ties at the tercile,
 and the local problem from the model. The macro path is verified again at every
-reported candidate. See README.md for the two transition specifications.
+reported candidate. See README.md for the transition specifications.
 """
 import argparse,hashlib
 import sys, os, time, json
@@ -13,20 +13,28 @@ from scipy.linalg import logm, expm_frechet
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('cal',choices=['liquid','total'])
-p.add_argument('law',choices=['bd','two'])
+p.add_argument('law',choices=['bd','two','free'])
 p.add_argument('--repo',type=Path,required=True)
 p.add_argument('--out',type=Path,default=Path('outputs'))
 p.add_argument('--fine',action='store_true',help='480 assets, 64 quarters')
 p.add_argument('--local',action='store_true',help='only compute local comparisons')
 p.add_argument('--dynamic',action='store_true',help='reclassify threshold events during optimization')
 p.add_argument('--verbose',action='store_true')
+p.add_argument('--threshold',type=float,default=8.,help='fall of relative income, percent')
+p.add_argument('--quarter',type=int,choices=[2,4],default=2,help='quarter of the base year in which the groups are assigned')
+p.add_argument('--deltas',action='store_true',help='parameters of the main README for the law two')
+p.add_argument('--restarts',type=int,default=0,help='random initial values for each problem and amplitude')
+p.add_argument('--seed',type=int,default=0)
 args=p.parse_args()
+if args.law=='free' and not args.local or args.deltas and args.law!='two':
+    p.error('free requires --local, --deltas requires two')
 cal=args.cal
 NAg,Tg=(480,64) if args.fine else (120,40)
 repo=args.repo.resolve()
 base=args.out.resolve()
 base.mkdir(parents=True,exist_ok=True)
 tag=f"{args.law}_{cal}_{NAg}_{Tg}"+('_dynamic' if args.dynamic else '')
+tag+=('_deltas' if args.deltas else '')+('' if args.threshold==8 else f'_t{args.threshold:g}')+('' if args.quarter==2 else f'_q{args.quarter}')
 BLOBS = {
     "model.py": "5583912cc7ae1b01f82603d780bd0252aa99caf7",
     "closure.py": "90499d27ce820ab588299739a658a07759d83aa9",
@@ -93,6 +101,14 @@ def make_history():
         q=m.forward_step(m.forward_step(d,ss['g'],ss['Pi'])[0],ss['g'],ss['Pi'])[1]
         W[:,h,:]=masks@q
     W=W[:,i,j]*P[j,k]*P[k,l]
+    if args.quarter==4:
+        W=np.zeros((2,7**4))
+        for n,h in enumerate(z.T):
+            d=ss['mu'].copy()
+            for s in h:
+                d[:,np.arange(7)!=s]=0
+                d,q=m.forward_step(d,ss['g'],ss['Pi'])
+            W[:,n]=(masks@q).sum(1)
     W=W[:,:,None]*P[l][None,:,:]
     d=W.sum((0,2))
     cut=yh[np.argsort(yh)[np.searchsorted(np.cumsum(d[np.argsort(yh)]),1/3)]]
@@ -124,7 +140,7 @@ def forward(mu, g, Q):
 D0 = []
 for mask in masks:
     d = ss["mu"] * mask[:, None]
-    for _ in range(2):
+    for _ in range(4-args.quarter):
         d = forward(d, gss, P)[0]
     D0.append(d)
 init = np.stack([d.sum(axis=0) for d in D0])
@@ -180,7 +196,7 @@ xi = X[:4] / X[:4].sum()
 
 def indicator(e4):
     num = ((xi / e4)[:, None] * Yz[fut]).sum(axis=0)
-    return (num[None, :] / (yh[:, None] / 4.0)) <= 0.92
+    return (num[None, :] / (yh[:, None] / 4.0)) <= (100-args.threshold)/100
 
 
 ind_ref = indicator(np.ones(4))
@@ -206,14 +222,24 @@ def birth_death_kernels(theta):
 
 
 kernels=birth_death_kernels
-if args.law=='two':
+if args.law!='bd':
     up,down=np.triu(P,1),np.tril(P,-1)
     dP=np.stack([up-np.diag(up.sum(1)),down-np.diag(down.sum(1))])
-    ND=2
+    if args.law=='free':
+        dP=np.array([unit(i,j) for i in range(NZ) for j in range(NZ) if i!=j])
+    ND=len(dP)
+    def factors(theta):
+        if not args.deltas:return theta
+        r,d=theta[:,:,0],theta[:,:,1]
+        return np.stack([(1+r)*(1+d)-1,(1+r)*(1-d)-1],axis=-1)
     def kernels(theta):
-        Q=P+np.einsum("gtp,pij->gtij",theta,dP)
+        dQ=np.broadcast_to(dP,(2,T,ND,7,7))
+        if args.deltas:
+            r,d=theta[:,:,0,None,None],theta[:,:,1,None,None]
+            dQ=np.stack([(1+d)*dP[0]+(1-d)*dP[1],(1+r)*(dP[0]-dP[1])],axis=2)
+        Q=P+np.einsum("gtp,pij->gtij",factors(theta),dP)
         if np.min(Q)<=0:raise ValueError("Nonpositive probability")
-        return Q,np.broadcast_to(dP,(2,T,ND,7,7))
+        return Q,dQ
     
 def masses(Q):
     v = np.empty((2, T + 1, NZ))
@@ -399,8 +425,8 @@ def describe(theta, ev, label):
         out['max_intensity_change']=float(abs(theta/rates0).max())
         assert out['minimum_rate']>0
     else:
-        out['minimum_multiplier']=float((theta+1).min())
-        out['max_multiplier_change']=float(abs(theta).max())
+        out['minimum_multiplier']=float((factors(theta)+1).min())
+        out['max_multiplier_change']=float(abs(factors(theta)).max())
         assert out['minimum_multiplier']>0
     out['max_abs_delta_pp']=float(100*np.abs(Q-P).max())
     g=solve_ge(Q)
@@ -408,6 +434,26 @@ def describe(theta, ev, label):
     if g[0]>1.e-7 or g[2]>1.e-9: raise ValueError('GE check failed')
     print(label, 'KL',out['KL'],'gap',out['gap'],'GE output discrepancy',g[0],flush=True)
     return out
+
+
+def restart():
+    rng=np.random.default_rng(args.seed)
+    scale=rates0 if args.law=='bd' else np.ones(ND)
+    amp=float(np.abs(th_free/scale).max())
+    rows=[]
+    for name in ["equalisation with aggregates only"]+[b+c for b in ("bottom third","upper two thirds") for c in (", gap closed","")]:
+        ev_b,phi,limits=problems[name]
+        for size in (1.,3.):
+            for n in range(args.restarts):
+                row=dict(problem=name,amplitude=size,start=n)
+                try:
+                    ev=solve_restricted(size*amp*scale*rng.standard_normal((2,T,ND)),phi,limits,name+", random start")[1]
+                    row.update(KL_ratio=float(ev["KL"]/ev_b["KL"]),largest_probability_difference=float(np.abs(ev["Q"]-ev_b["Q"]).max()))
+                except (ValueError,ArithmeticError,SystemExit) as e:
+                    row.update(error=str(e))
+                rows.append(row)
+    print(f"   => random starts: {len(rows)}; without error {sum('error' not in r for r in rows)}; at the reported solution {sum(abs(r.get('KL_ratio',0)-1)<=1e-7 for r in rows)}",flush=True)
+    return dict(seed=args.seed,starts=rows)
 
 
 R = {"calibration": cal, "grid": NA, "quarters": T, "income_growth": f, "reference_gap": float(gap_ref), "A_local": A_loc, "loadings_local_equalisation": x_loc.tolist(), "restrictions": {}}
@@ -425,6 +471,7 @@ th_free, ev, _ = solve_restricted(th0, 1.0, [], "equalisation with aggregates on
 B = float(ev["KL"])
 R["unrestricted_equalisation"] = describe(th_free, ev, "equalisation with aggregates only")
 R["unrestricted_equalisation"]["ratio_to_local"] = B / A_loc
+problems={"equalisation with aggregates only":(ev,1.0,[])}
 for label, C in RESTRICTIONS.items():
     if args.law=="two" and label not in ("bottom third","upper two thirds"):continue
     k_loc = k_local(C)
@@ -449,6 +496,7 @@ for label, C in RESTRICTIONS.items():
     key="case"+str(len(thetas)//2)
     thetas[key+"_tie"]=th1
     thetas[key+"_budget"]=th
+    problems.update({label+", gap closed":(ev1,1.0,limits),label:(ev,phi,limits)})
     d = describe(th, ev, label)
     R["restrictions"][label] = dict(additional_cost_nonlinear=float(ev1["KL"] / B - 1), additional_cost_local=k_loc, remaining_share_nonlinear=float(1 - phi), remaining_share_local=float(1 - 1 / np.sqrt(1 + k_loc)),
                                     multipliers_gap_closed=mult_closed, multipliers=mult, steps=len(pts), solution=d, solution_gap_closed=describe(th1, ev1, label + ", gap closed"))
@@ -456,6 +504,12 @@ for label, C in RESTRICTIONS.items():
 
     if label == "upper two thirds":
         th_upper = th
+if args.restarts:R['restarts']=restart()
+other=base/(tag.replace('_deltas','')+'.npz')
+if args.deltas and other.exists():
+    z=np.load(other)
+    R['largest_probability_difference']=max(float(np.abs(kernels(v)[0]-P-np.einsum("gtp,pij->gtij",z[k],dP)).max()) for k,v in dict(thetas,unrestricted=th_free).items())
+    print('largest difference of the quarterly probabilities from the solutions with the two factors',R['largest_probability_difference'],flush=True)
 if args.law=='two':
     (base/(tag+'.json')).write_text(json.dumps(R,indent=2))
     np.savez(base/(tag+'.npz'),unrestricted=th_free,**thetas)
