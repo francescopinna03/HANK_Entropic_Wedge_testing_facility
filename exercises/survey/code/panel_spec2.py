@@ -45,7 +45,7 @@ def build_pairs(core, q):
         "release": p["RELEASE"].to_numpy(),
         "pid": p["PID"].to_numpy(),
         "y": y.astype(int),
-        "eta": y - born,
+        "age": y - born,
         "s0": num(p["STATUS3"]),
         "s1": num(p["STATUS3_1"]),
         "g": group(num(p["HS060"])),
@@ -56,14 +56,14 @@ def build_pairs(core, q):
         "q0": y0 * 4 + np.ceil(m0 / 3) - 1,
         "q1": y1 * 4 + np.ceil(m1 / 3) - 1,
         "w": np.where(w2 > 0, w2, np.where(w0 > 0, w0, np.nan)),
-        "peso_rb062": w2 > 0,
+        "weight_rb062": w2 > 0,
         "hy020": num(p["HY020"]),
     })
     lw, u = q["logw"], q["u"]
     t["dW"] = t["q1"].map(lw) - t["q0"].map(lw)
     t["dU"] = t["q1"].map(u) - t["q0"].map(u)
     for j in (1, 2, 3):
-        t["rit%d" % j] = (t["q0"] - (j - 1)).map(lw) - (t["q0"] - j).map(lw)
+        t["lag%d" % j] = (t["q0"] - (j - 1)).map(lw) - (t["q0"] - j).map(lw)
     return t
 
 
@@ -88,7 +88,7 @@ def build_calendar(core, span):
         "release": p["RELEASE"].to_numpy(),
         "pid": p["PID"].to_numpy(),
         "y": y.astype(int),
-        "eta": y - born,
+        "age": y - born,
         "m0": num(p["PB100"]),
         "g": group(num(p["HS060"])),
         "gp": group(num(p["HS060_P"])),
@@ -97,20 +97,20 @@ def build_calendar(core, span):
     for j in range(1, span + 1):
         for i, c in enumerate(CAL):
             t["c%d" % (12 * (j - 1) + i + 1)] = num(p["%s_%d" % (c, j)])
-    return t[t["eta"].between(18, 64) & t["m0"].between(1, 12) & (t["w"] > 0)].reset_index(drop=True)
+    return t[t["age"].between(18, 64) & t["m0"].between(1, 12) & (t["w"] > 0)].reset_index(drop=True)
 
 
 def steps(t):
     return [
-        ("coppie di interviste nello stesso rilascio", pd.Series(True, index=t.index)),
-        ("eta' fra 18 e 64 anni all'origine", t["eta"].between(18, 64)),
-        ("liquidita' nota all'origine", t["g"] >= 0),
-        ("occupato o disoccupato all'origine", t["s0"].isin([1, 2])),
-        ("stato noto alla seconda intervista", t["s1"].isin([1, 2, 3])),
-        ("mesi delle due interviste noti", t["m0"].between(1, 12) & t["m1"].between(1, 12)),
-        ("distanza fra 10 e 14 mesi", t["dist"].between(10, 14)),
-        ("peso valido", t["w"] > 0),
-        ("redditi aggregati disponibili", t[["dW", "dU", "rit1", "rit2", "rit3"]].notna().all(axis=1)),
+        ("pairs of interviews in the same release", pd.Series(True, index=t.index)),
+        ("age between 18 and 64 at the origin", t["age"].between(18, 64)),
+        ("known liquidity at the origin", t["g"] >= 0),
+        ("employed or unemployed at the origin", t["s0"].isin([1, 2])),
+        ("known status at the second interview", t["s1"].isin([1, 2, 3])),
+        ("known months of the two interviews", t["m0"].between(1, 12) & t["m1"].between(1, 12)),
+        ("distance between 10 and 14 months", t["dist"].between(10, 14)),
+        ("valid weight", t["w"] > 0),
+        ("aggregate income available", t[["dW", "dU", "lag1", "lag2", "lag3"]].notna().all(axis=1)),
     ]
 
 
@@ -132,51 +132,51 @@ def cal_cells(c, h, kmax, frm, to):
     return pd.concat(rows, ignore_index=True)
 
 
-def pannello(args):
-    q = quarters(args.aggregati)
+def panel(args):
+    q = quarters(args.aggregates)
     core = pd.read_parquet(args.core, columns=COLS + CAL)
     t = build_pairs(core, q)
     keep = pd.Series(True, index=t.index)
-    print("Selezione del campione, numero di coppie")
+    print("Sample selection, number of pairs")
     for name, cond in steps(t):
         keep &= cond
         print("  %-45s %8d" % (name, int(keep.sum())))
-    t["campione"] = keep
+    t["sample"] = keep
     s = t[keep].copy()
-    s["terzile"] = terciles(s)
-    t["terzile"] = np.nan
-    t.loc[keep, "terzile"] = s["terzile"]
-    s["stato"] = np.where(s["s0"] == 1, "occupati", "disoccupati")
-    s["gruppo"] = np.where(s["g"] == 1, "senza", "con")
-    by = s.groupby(["y", "stato", "gruppo"]).size().unstack(["stato", "gruppo"], fill_value=0)
+    s["tercile"] = terciles(s)
+    t["tercile"] = np.nan
+    t.loc[keep, "tercile"] = s["tercile"]
+    s["status"] = np.where(s["s0"] == 1, "employed", "unemployed")
+    s["group"] = np.where(s["g"] == 1, "without", "with")
+    by = s.groupby(["y", "status", "group"]).size().unstack(["status", "group"], fill_value=0)
     by.columns = ["%s_%s" % c for c in by.columns]
-    by = by[["occupati_con", "occupati_senza", "disoccupati_con", "disoccupati_senza"]]
-    s["stesso_trimestre"] = (s["q1"] - s["q0"]) == 4
-    s["liquidita_anno_prima"] = s["gp"] >= 0
-    s["reddito_noto"] = s["hy020"].notna()
-    extra = s.groupby("y")[["m0", "stesso_trimestre", "liquidita_anno_prima", "peso_rb062", "reddito_noto", "dW", "dU"]].mean()
-    by = by.join(extra.rename(columns={"m0": "mese_medio"}).round(3))
+    by = by[["employed_with", "employed_without", "unemployed_with", "unemployed_without"]]
+    s["same_quarter"] = (s["q1"] - s["q0"]) == 4
+    s["liquidity_year_before"] = s["gp"] >= 0
+    s["income_known"] = s["hy020"].notna()
+    extra = s.groupby("y")[["m0", "same_quarter", "liquidity_year_before", "weight_rb062", "income_known", "dW", "dU"]].mean()
+    by = by.join(extra.rename(columns={"m0": "mean_month"}).round(3))
     os.makedirs(args.out, exist_ok=True)
-    by.to_csv(os.path.join(args.out, "conteggi_spec2.csv"))
-    t.to_parquet(os.path.join(args.out, "coppie_spec2.parquet"), index=False)
+    by.to_csv(os.path.join(args.out, "counts_spec2.csv"))
+    t.to_parquet(os.path.join(args.out, "pairs_spec2.parquet"), index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 30)
-    print("Per anno di origine")
+    print("By year of origin")
     print(by.to_string())
-    occ, dis = s[s["s0"] == 1], s[s["s0"] == 2]
-    print("Totali: occupati all'origine %d (con %d, senza %d) | disoccupati all'origine %d (con %d, senza %d)" % (
-        len(occ), int((occ["g"] == 0).sum()), int((occ["g"] == 1).sum()), len(dis), int((dis["g"] == 0).sum()), int((dis["g"] == 1).sum())))
-    print("Anni di origine: %d-%d, %d anni | interviste nello stesso trimestre %.3f | liquidita' dell'anno prima nota %.3f | peso RB062 %.3f | reddito della famiglia noto %.3f" % (
-        s["y"].min(), s["y"].max(), s["y"].nunique(), float(s["stesso_trimestre"].mean()), float(s["liquidita_anno_prima"].mean()), float(s["peso_rb062"].mean()), float(s["reddito_noto"].mean())))
-    print("Terzili di reddito, occupati all'origine: %s" % occ.groupby(["terzile", "gruppo"]).size().unstack(fill_value=0).to_dict("index"))
-    print("Eventi in tutto, senza distinzione di gruppo e di anno: perdite del lavoro %d, ritrovamenti %d" % (
-        int((occ["s1"] == 2).sum()), int((dis["s1"] == 1).sum())))
-    for span, name, h, kmax in ((1, "calendario_coppie.parquet", 3, 9), (2, "calendario_terne.parquet", 12, 12)):
+    employed, unemployed = s[s["s0"] == 1], s[s["s0"] == 2]
+    print("Totals: employed at the origin %d (with %d, without %d) | unemployed at the origin %d (with %d, without %d)" % (
+        len(employed), int((employed["g"] == 0).sum()), int((employed["g"] == 1).sum()), len(unemployed), int((unemployed["g"] == 0).sum()), int((unemployed["g"] == 1).sum())))
+    print("Years of origin: %d-%d, %d years | interviews in the same quarter %.3f | known liquidity one year before %.3f | weight RB062 %.3f | known household income %.3f" % (
+        s["y"].min(), s["y"].max(), s["y"].nunique(), float(s["same_quarter"].mean()), float(s["liquidity_year_before"].mean()), float(s["weight_rb062"].mean()), float(s["income_known"].mean())))
+    print("Income terciles, employed at the origin: %s" % employed.groupby(["tercile", "group"]).size().unstack(fill_value=0).to_dict("index"))
+    print("Events in all, without distinction of group and year: job losses %d, job findings %d" % (
+        int((employed["s1"] == 2).sum()), int((unemployed["s1"] == 1).sum())))
+    for span, name, h, kmax in ((1, "calendar_pairs.parquet", 3, 9), (2, "calendar_sequences.parquet", 12, 12)):
         c = build_calendar(core, span)
         c.to_parquet(os.path.join(args.out, name), index=False)
-        n = {lab: cal_cells(c, h, kmax, frm, 3 - frm).groupby("cls").size().to_dict() for lab, frm in (("occupati", 1), ("disoccupati", 2))}
-        print("Calendario, %s: %d persone-anno, anni %d-%d | persone-mese a %d mesi per gruppo (0 con, 1 senza): %s" % (
-            "coppie" if span == 1 else "terne", len(c), c["y"].min(), c["y"].max(), h, n))
+        n = {lab: cal_cells(c, h, kmax, frm, 3 - frm).groupby("cls").size().to_dict() for lab, frm in (("employed", 1), ("unemployed", 2))}
+        print("Calendar, %s: %d person-years, years %d-%d | person-months at %d months by group (0 with, 1 without): %s" % (
+            "pairs" if span == 1 else "sequences", len(c), c["y"].min(), c["y"].max(), h, n))
 
 
 def csum(M, codes, G):
@@ -198,8 +198,8 @@ def levels(e, w, cls, cl):
     f = G / (G - 1.0)
     r = p[1] / p[0]
     ir = r * (infl[1] / p[1] - infl[0] / p[0])
-    return {"con": 100 * p[0], "senza": 100 * p[1], "es_con": 100 * float(np.sqrt(f * np.sum(infl[0] ** 2))), "es_senza": 100 * float(np.sqrt(f * np.sum(infl[1] ** 2))),
-            "rapporto": r, "es_rapporto": float(np.sqrt(f * np.sum(ir ** 2))), "n_con": int((cls == 0).sum()), "n_senza": int((cls == 1).sum())}
+    return {"with": 100 * p[0], "without": 100 * p[1], "se_with": 100 * float(np.sqrt(f * np.sum(infl[0] ** 2))), "se_without": 100 * float(np.sqrt(f * np.sum(infl[1] ** 2))),
+            "ratio": r, "se_ratio": float(np.sqrt(f * np.sum(ir ** 2))), "n_with": int((cls == 0).sum()), "n_without": int((cls == 1).sum())}
 
 
 def cluster_v(X, r, w, cl, A):
@@ -252,41 +252,41 @@ def wild(X, Xr, y, w, cl, c, A, rng, B):
     return hits / B
 
 
-def equation(d, to, xcol="dW", gcol="g", lags=False, terz=False, weighted=True, rng=None, B=999):
+def equation(d, to, xcol="dW", gcol="g", lags=False, by_tercile=False, weighted=True, rng=None, B=999):
     d = d[d[gcol] >= 0]
-    if terz:
-        d = d[d["terzile"].notna()]
+    if by_tercile:
+        d = d[d["tercile"].notna()]
     y = (d["s1"].to_numpy() == to).astype(float)
     g, x, m0, cl = d[gcol].to_numpy(), d[xcol].to_numpy(), d["m0"].to_numpy(), d["y"].to_numpy()
     w = d["w"].to_numpy() if weighted else np.ones(len(d))
     months = [m for m in np.unique(m0) if m != 5 and (m0 == m).sum() >= 200]
     cols = [g == 0, g == 1] + [m0 == m for m in months]
     if lags:
-        cols += [d["rit%d" % j].to_numpy() for j in (1, 2, 3)]
-    if terz:
-        t = d["terzile"].to_numpy()
+        cols += [d["lag%d" % j].to_numpy() for j in (1, 2, 3)]
+    if by_tercile:
+        t = d["tercile"].to_numpy()
         cols += [t == 1, t == 2, x * (t == 1), x * (t == 2)]
     base = np.column_stack(cols).astype(float)
     X = np.column_stack([base, x * (g == 0), x * (g == 1)])
     K = X.shape[1]
     lev = levels(y, w, g, cl)
-    rho = lev["rapporto"]
+    rho = lev["ratio"]
     c1, c2 = np.zeros(K), np.zeros(K)
     c1[-1], c1[-2] = 1.0, -1.0
     c2[-1], c2[-2] = 1.0, -rho
     b, V, A = wls(X, y, w, cl)
     se = lambda c, M: float(np.sqrt(c @ M @ c))
-    out = {"livelli": lev, "anni": int(len(np.unique(cl))), "n": int(len(d)),
-           "psi_con": 100 * b[-2], "psi_senza": 100 * b[-1], "es_con": 100 * float(np.sqrt(V[-2, -2])), "es_senza": 100 * float(np.sqrt(V[-1, -1])),
-           "rapporto_ciclicita": float(b[-1] / b[-2]),
-           "punti": 100 * float(c1 @ b), "es_punti": 100 * se(c1, V), "t_punti": float(c1 @ b) / se(c1, V),
-           "prop": 100 * float(c2 @ b), "es_prop": 100 * se(c2, V), "t_prop": float(c2 @ b) / se(c2, V)}
+    out = {"levels": lev, "years": int(len(np.unique(cl))), "n": int(len(d)),
+           "psi_with": 100 * b[-2], "psi_without": 100 * b[-1], "se_with": 100 * float(np.sqrt(V[-2, -2])), "se_without": 100 * float(np.sqrt(V[-1, -1])),
+           "cyclicality_ratio": float(b[-1] / b[-2]),
+           "points": 100 * float(c1 @ b), "se_points": 100 * se(c1, V), "t_points": float(c1 @ b) / se(c1, V),
+           "prop": 100 * float(c2 @ b), "se_prop": 100 * se(c2, V), "t_prop": float(c2 @ b) / se(c2, V)}
     if rng is not None:
-        out["p_punti"] = wild(X, np.column_stack([base, x]), y, w, cl, c1, A, rng, B)
+        out["p_points"] = wild(X, np.column_stack([base, x]), y, w, cl, c1, A, rng, B)
         out["p_prop"] = wild(X, np.column_stack([base, x * ((g == 0) + rho * (g == 1))]), y, w, cl, c2, A, rng, B)
     bp, Vp = ppml(X, y, w, cl)
-    out.update({"eta_con": 100 * bp[-2], "eta_senza": 100 * bp[-1], "es_eta_con": 100 * float(np.sqrt(Vp[-2, -2])), "es_eta_senza": 100 * float(np.sqrt(Vp[-1, -1])),
-                "eta_diff": 100 * float(c1 @ bp), "es_eta_diff": 100 * se(c1, Vp), "t_eta_diff": float(c1 @ bp) / se(c1, Vp)})
+    out.update({"eta_with": 100 * bp[-2], "eta_without": 100 * bp[-1], "se_eta_with": 100 * float(np.sqrt(Vp[-2, -2])), "se_eta_without": 100 * float(np.sqrt(Vp[-1, -1])),
+                "eta_diff": 100 * float(c1 @ bp), "se_eta_diff": 100 * se(c1, Vp), "t_eta_diff": float(c1 @ bp) / se(c1, Vp)})
     return out
 
 
@@ -323,8 +323,8 @@ def series(t, q, h, kmax, L=18, nmin=30):
     Y = np.column_stack([TR[:, 0], TR[:, 1], TR[:, 1] - TR[:, 0]])
     b, se = ts_reg(Y, X, y * 12 + k - 1, L)
     lev = levels(t["e"].to_numpy(), t["w"].to_numpy(), t["cls"].to_numpy(), t["y"].to_numpy())
-    return {"livelli": lev, "mesi": int(len(x)), "psi_con": float(b[0]), "psi_senza": float(b[1]), "es_con": se[0], "es_senza": se[1],
-            "punti": float(b[2]), "es_punti": se[2], "t_punti": float(b[2]) / se[2], "rapporto_ciclicita": float(b[1] / b[0])}
+    return {"levels": lev, "months": int(len(x)), "psi_with": float(b[0]), "psi_without": float(b[1]), "se_with": se[0], "se_without": se[1],
+            "points": float(b[2]), "se_points": se[2], "t_points": float(b[2]) / se[2], "cyclicality_ratio": float(b[1] / b[0])}
 
 
 def fake(s, cals, seed):
@@ -344,85 +344,85 @@ def fake(s, cals, seed):
 
 
 def line(name, r):
-    lev = r["livelli"]
-    txt = "%-34s n %7d | livelli %6.2f %6.2f (rapporto %.2f) | psi %7.3f (%.3f) %7.3f (%.3f) | punti %7.3f (%.3f) t %6.2f" % (
-        name, r.get("n", r.get("mesi", 0)), lev["con"], lev["senza"], lev["rapporto"], r["psi_con"], r["es_con"], r["psi_senza"], r["es_senza"], r["punti"], r["es_punti"], r["t_punti"])
+    lev = r["levels"]
+    txt = "%-34s n %7d | levels %6.2f %6.2f (ratio %.2f) | psi %7.3f (%.3f) %7.3f (%.3f) | points %7.3f (%.3f) t %6.2f" % (
+        name, r.get("n", r.get("months", 0)), lev["with"], lev["without"], lev["ratio"], r["psi_with"], r["se_with"], r["psi_without"], r["se_without"], r["points"], r["se_points"], r["t_points"])
     if "prop" in r:
         txt += " | prop %7.3f (%.3f) t %6.2f | eta %7.2f (%.2f) %7.2f (%.2f) diff %6.2f (%.2f) t %6.2f" % (
-            r["prop"], r["es_prop"], r["t_prop"], r["eta_con"], r["es_eta_con"], r["eta_senza"], r["es_eta_senza"], r["eta_diff"], r["es_eta_diff"], r["t_eta_diff"])
-    if "p_punti" in r:
-        txt += " | p wild: punti %.3f, prop %.3f" % (r["p_punti"], r["p_prop"])
+            r["prop"], r["se_prop"], r["t_prop"], r["eta_with"], r["se_eta_with"], r["eta_without"], r["se_eta_without"], r["eta_diff"], r["se_eta_diff"], r["t_eta_diff"])
+    if "p_points" in r:
+        txt += " | wild p: points %.3f, prop %.3f" % (r["p_points"], r["p_prop"])
     print(txt)
 
 
-def stima(args):
-    q = quarters(args.aggregati)
-    s = pd.read_parquet(os.path.join(args.out, "coppie_spec2.parquet"))
-    s = s[s["campione"]].copy()
-    c1 = pd.read_parquet(os.path.join(args.out, "calendario_coppie.parquet"))
-    c2 = pd.read_parquet(os.path.join(args.out, "calendario_terne.parquet"))
-    if args.prova is not None:
-        fake(s, (c1, c2), args.prova)
-        print("PROVA SU ESITI SIMULATI, seme %d: nessun esito vero entra nei calcoli" % args.prova)
-    rng = np.random.default_rng(args.seme)
-    sides = (("perdita", 1, 2), ("ritrovamento", 2, 1))
-    R = {"seme": args.seme, "ricampionamenti": args.B, "prova": args.prova}
+def estimate(args):
+    q = quarters(args.aggregates)
+    s = pd.read_parquet(os.path.join(args.out, "pairs_spec2.parquet"))
+    s = s[s["sample"]].copy()
+    c1 = pd.read_parquet(os.path.join(args.out, "calendar_pairs.parquet"))
+    c2 = pd.read_parquet(os.path.join(args.out, "calendar_sequences.parquet"))
+    if args.simulated is not None:
+        fake(s, (c1, c2), args.simulated)
+        print("RUN ON SIMULATED OUTCOMES, seed %d: no true outcome enters the calculations" % args.simulated)
+    rng = np.random.default_rng(args.seed)
+    sides = (("jobloss", 1, 2), ("jobfinding", 2, 1))
+    R = {"seed": args.seed, "draws": args.B, "simulated": args.simulated}
     for name, frm, to in sides:
         R[name] = equation(s[s["s0"] == frm], to, rng=rng, B=args.B)
-    R["livelli_3_mesi"] = {}
+    R["levels_3_months"] = {}
     for name, frm, to in sides:
         t = cal_cells(c1, 3, 9, frm, to)
-        R["livelli_3_mesi"][name] = levels(t["e"].to_numpy(), t["w"].to_numpy(), t["cls"].to_numpy(), t["y"].to_numpy())
+        R["levels_3_months"][name] = levels(t["e"].to_numpy(), t["w"].to_numpy(), t["cls"].to_numpy(), t["y"].to_numpy())
     variants = {
-        "terzili di reddito": lambda d, to: equation(d, to, terz=True),
-        "tre ritardi": lambda d, to: equation(d, to, lags=True),
-        "disoccupazione": lambda d, to: equation(d, to, xcol="dU"),
-        "liquidita' di un anno prima": lambda d, to: equation(d, to, gcol="gp"),
+        "income terciles": lambda d, to: equation(d, to, by_tercile=True),
+        "three lags": lambda d, to: equation(d, to, lags=True),
+        "unemployment": lambda d, to: equation(d, to, xcol="dU"),
+        "liquidity one year before": lambda d, to: equation(d, to, gcol="gp"),
         "2004-2013": lambda d, to: equation(d[d["y"] <= 2013], to),
         "2014-2024": lambda d, to: equation(d[d["y"] >= 2014], to),
-        "senza 2020 e 2021": lambda d, to: equation(d[~d["y"].isin([2019, 2020, 2021])], to),
-        "senza pesi": lambda d, to: equation(d, to, weighted=False),
+        "without 2020 and 2021": lambda d, to: equation(d[~d["y"].isin([2019, 2020, 2021])], to),
+        "unweighted": lambda d, to: equation(d, to, weighted=False),
     }
-    R["controlli"] = {}
+    R["checks"] = {}
     for vname, fn in variants.items():
-        R["controlli"][vname] = {name: fn(s[s["s0"] == frm], to) for name, frm, to in sides}
-    for vname, c, h, kmax in (("calendario a 12 mesi", c2, 12, 12), ("calendario a 3 mesi", c1, 3, 9)):
-        R["controlli"][vname] = {name: series(cal_cells(c, h, kmax, frm, to), q, h, kmax) for name, frm, to in sides}
+        R["checks"][vname] = {name: fn(s[s["s0"] == frm], to) for name, frm, to in sides}
+    for vname, c, h, kmax in (("12-month calendar", c2, 12, 12), ("3-month calendar", c1, 3, 9)):
+        R["checks"][vname] = {name: series(cal_cells(c, h, kmax, frm, to), q, h, kmax) for name, frm, to in sides}
     for name, _, _ in sides:
         print("=== %s ===" % name.upper())
-        line("principale", R[name])
-        lv = R["livelli_3_mesi"][name]
-        print("%-34s con %.2f (%.2f) | senza %.2f (%.2f) | rapporto %.2f (%.2f) | persone-mese %d e %d" % (
-            "livelli a 3 mesi dal calendario", lv["con"], lv["es_con"], lv["senza"], lv["es_senza"], lv["rapporto"], lv["es_rapporto"], lv["n_con"], lv["n_senza"]))
-        for vname in R["controlli"]:
-            line(vname, R["controlli"][vname][name])
-    tag = "prova" if args.prova is not None else "spec2"
-    json.dump(R, open(os.path.join(args.out, "risultati_%s.json" % tag), "w"), indent=1, default=float)
+        line("main", R[name])
+        lv = R["levels_3_months"][name]
+        print("%-34s with %.2f (%.2f) | without %.2f (%.2f) | ratio %.2f (%.2f) | person-months %d and %d" % (
+            "3-month levels from the calendar", lv["with"], lv["se_with"], lv["without"], lv["se_without"], lv["ratio"], lv["se_ratio"], lv["n_with"], lv["n_without"]))
+        for vname in R["checks"]:
+            line(vname, R["checks"][vname][name])
+    tag = "simulated" if args.simulated is not None else "spec2"
+    json.dump(R, open(os.path.join(args.out, "results_%s.json" % tag), "w"), indent=1, default=float)
     rows = []
     for name, _, _ in sides:
-        for vname, r in [("principale", R[name])] + [(v, R["controlli"][v][name]) for v in R["controlli"]]:
-            rows.append({"esito": name, "stima": vname, **{k: v for k, v in r.items() if k != "livelli"}, **{"livello_" + k: v for k, v in r["livelli"].items()}})
-    pd.DataFrame(rows).to_csv(os.path.join(args.out, "risultati_%s.csv" % tag), index=False)
+        for vname, r in [("main", R[name])] + [(v, R["checks"][v][name]) for v in R["checks"]]:
+            rows.append({"outcome": name, "estimate": vname, **{k: v for k, v in r.items() if k != "levels"}, **{"level_" + k: v for k, v in r["levels"].items()}})
+    pd.DataFrame(rows).to_csv(os.path.join(args.out, "results_%s.csv" % tag), index=False)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    sub = ap.add_subparsers(dest="comando", required=True)
-    a = sub.add_parser("pannello")
+    sub = ap.add_subparsers(dest="command", required=True)
+    a = sub.add_parser("panel")
     a.add_argument("--core", required=True)
-    a.add_argument("--aggregati", required=True)
+    a.add_argument("--aggregates", required=True)
     a.add_argument("--out", required=True)
-    b = sub.add_parser("stima")
-    b.add_argument("--aggregati", required=True)
+    b = sub.add_parser("estimate")
+    b.add_argument("--aggregates", required=True)
     b.add_argument("--out", required=True)
-    b.add_argument("--seme", type=int, default=20261218)
+    b.add_argument("--seed", type=int, default=20261218)
     b.add_argument("--B", type=int, default=999)
-    b.add_argument("--prova", type=int, default=None)
+    b.add_argument("--simulated", type=int, default=None)
     args = ap.parse_args()
-    if args.comando == "pannello":
-        pannello(args)
+    if args.command == "panel":
+        panel(args)
     else:
-        stima(args)
+        estimate(args)
 
 
 if __name__ == "__main__":

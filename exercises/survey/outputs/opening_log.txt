@@ -1,5 +1,5 @@
 Single run: start 2026-12-20 19:19:59, end 2026-12-20 19:20:07, exit code 0
-SHA-256 of the script: 815512a86f955dad6fe91bcd3ef01480b597e21ef52baa8c3990c7e85d504157
+SHA-256 of the script, original version: 815512a86f955dad6fe91bcd3ef01480b597e21ef52baa8c3990c7e85d504157
 
 SINGLE OPENING OF SPECIFICATION 3: true outcomes
 Bootstrap seed 20261220, draws 999

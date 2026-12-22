@@ -1,5 +1,5 @@
 SPECIFICATION 3: SINGLE OPENING, SUMMARY
-Single run of 20 December 2026, 19:19:59-19:20:07. Script apertura_spec3.py, SHA-256 815512a86f955dad6fe91bcd3ef01480b597e21ef52baa8c3990c7e85d504157
+Single run of 20 December 2026, 19:19:59-19:20:07. Script opening_spec3.py, original version with SHA-256 815512a86f955dad6fe91bcd3ef01480b597e21ef52baa8c3990c7e85d504157
 Seed 20261220, 999 draws. Sample: 142855 sequences of three interviews, years t 2004-2023. Details in opening_log.txt.
 
 READING FIXED BEFORE THE OPENING

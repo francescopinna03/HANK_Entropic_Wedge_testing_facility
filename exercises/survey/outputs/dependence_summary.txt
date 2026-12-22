@@ -45,4 +45,4 @@ Sample, loadings, covariance and p-value of the opening recovered with discrepan
    The reference remains outside radius 2 with all four covariances.
    Limits: 20 years; a single design of the disturbances in the simulation; local problem; invariance assumption.
 
-Files: dependence_results.json; script dipendenza_spec3.py
+Files: dependence_results.json; script dependence_spec3.py

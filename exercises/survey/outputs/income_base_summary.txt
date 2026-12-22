@@ -88,4 +88,4 @@ Points per 1% of real aggregate labour income. Main variant: equation of the ope
    36 rows of statistics recomputed from the estimates without one year and from the saved covariances: discrepancy below 1e-15. Smallest remaining gap of the two variants by direct optimisation: 32 rows, discrepancy 2.3e-13.
    SHA-256 of the scripts unchanged after the run.
 
-Files: income_base_results.json, income_base_years.csv; script base_spec3.py
+Files: income_base_results.json, income_base_years.csv; script income_base_spec3.py
