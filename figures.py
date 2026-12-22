@@ -34,16 +34,16 @@ tq = np.arange(H)
 
 fig, ax = plt.subplots(1, 2, figsize=(6.8, 3.1))
 cols = [J4[:, 0]] + [J4[:, T*(1+k)] for k in range(4)]
-labs = ['tasso $r$', '$\\delta_{A_1}$', '$\\delta_{A_2}$',
+labs = ['rate $r$', '$\\delta_{A_1}$', '$\\delta_{A_2}$',
         '$\\delta_{A_3}$', '$\\delta_{A_4}$']
 palette = [GRI, BLU, '#4f81bd', ROS, '#d99694']
 for c, lb, co in zip(cols, labs, palette):
     cn = c / np.max(np.abs(c))
     ax[0].plot(tq, cn, label=lb, color=co,
-               ls='--' if lb.startswith('tasso') else '-')
+               ls='--' if lb.startswith('rate') else '-')
 ax[0].axhline(0, color='k', lw=0.5)
-ax[0].set_xlabel('trimestri'); ax[0].set_ylabel('risposta normalizzata')
-ax[0].set_title('(a) colonne fake news, impulso in $t=0$')
+ax[0].set_xlabel('quarters'); ax[0].set_ylabel('normalised response')
+ax[0].set_title('(a) fake-news columns, impulse at $t=0$')
 legend_below(ax[0], ncol=3, gap=0.27)
 
 m1, _, _ = level(1)
@@ -53,12 +53,12 @@ r_uni = solve_path(ss, np.zeros(T), dd, m1)
 ca = float(r_agg @ r_uni / np.linalg.norm(r_agg) / np.linalg.norm(r_uni))
 sgn = -1.0 if ca < 0 else 1.0
 ax[1].plot(tq, r_agg / np.max(np.abs(r_agg)), color=GRI, ls='--',
-           label='iniezione sul tasso $r$')
+           label='injection on the rate $r$')
 ax[1].plot(tq, sgn * r_uni / np.max(np.abs(r_uni)), color=BLU,
-           label='tilt uniforme ($K=1$), segno invertito')
+           label='uniform tilt ($K=1$), sign reversed')
 ax[1].axhline(0, color='k', lw=0.5)
-ax[1].set_xlabel('trimestri'); ax[1].set_ylabel('residuo normalizzato')
-ax[1].set_title('(b) confondimento sui soli momenti aggregati')
+ax[1].set_xlabel('quarters'); ax[1].set_ylabel('normalised residual')
+ax[1].set_title('(b) confounding on aggregate moments only')
 ax[1].text(0.97, 0.95, '$|\\cos\\angle| = %.3f$' % abs(ca), transform=ax[1].transAxes,
            ha='right', va='top', fontsize=8.5)
 legend_below(ax[1], ncol=1, gap=0.27)
@@ -82,18 +82,18 @@ emp_s = ds
 emp_p = 1.0 - np.arange(1, len(ds) + 1) / len(ds)
 
 fig, ax = plt.subplots(figsize=(4.4, 3.1))
-ax.plot(sg, p_curve, color=BLU, label='legge esatta (Imhof)')
+ax.plot(sg, p_curve, color=BLU, label='exact law (Imhof)')
 sub = slice(0, len(emp_s), 400)
 ax.plot(emp_s[sub], np.maximum(emp_p[sub], 1/len(ds)), color=ROS, ls=':',
-        lw=1.2, label='coda empirica Monte Carlo ($4\\times10^5$ estrazioni)')
+        lw=1.2, label='empirical Monte Carlo tail ($4\\times10^5$ draws)')
 ax.axvline(s_obs, color=GRI, lw=0.8, ls='--')
 ax.scatter([s_obs], [p_obs], color='k', zorder=5, s=14)
-ax.annotate('$s_{oss}=%.4f$\n$p=%.4f$' % (s_obs, p_obs),
+ax.annotate('$s_{obs}=%.4f$\n$p=%.4f$' % (s_obs, p_obs),
             xy=(s_obs, p_obs), xytext=(s_obs * 1.6, p_obs * 2.0), fontsize=8)
 ax.set_yscale('log'); ax.set_ylim(1e-7, 1.6)
 ax.set_xlim(-0.001, 1.15 * sg[np.argmax(p_curve < 1e-7)] if np.any(p_curve < 1e-7) else sg[-1])
-ax.set_xlabel('quota $s$'); ax.set_ylabel('$p_k(s)=\\Pr(s_k(\\hat r)\\geq s)$')
-ax.set_title('null direzionale, blocco $A_3$, iniezione aggregata ($K=4$)')
+ax.set_xlabel('share $s$'); ax.set_ylabel('$p_k(s)=\\Pr(s_k(\\hat r)\\geq s)$')
+ax.set_title('directional null, block $A_3$, aggregate injection ($K=4$)')
 legend_below(ax, ncol=1, gap=0.24)
 fig.tight_layout()
 save(fig, 'F2_imhof')
@@ -104,14 +104,14 @@ labs5 = ['agg', '$A_1$', '$A_2$', '$A_3$', '$A_4$']
 cmap = LinearSegmentedColormap.from_list('w2b', ['#ffffff', BLU])
 fig, ax = plt.subplots(1, 2, figsize=(6.6, 3.0))
 im0 = ax[0].imshow(S, cmap=cmap, vmin=0, vmax=1)
-ax[0].set_title('(a) quote $S_{\\ell k}=s_k(r^{(\\ell)})$')
+ax[0].set_title('(a) shares $S_{\\ell k}=s_k(r^{(\\ell)})$')
 Plog = np.maximum(P, 1e-16)
 im1 = ax[1].imshow(-np.log10(Plog), cmap=cmap, vmin=0, vmax=16)
 ax[1].set_title('(b) $-\\log_{10}$ p-value $P_{\\ell k}$')
 for a, Mx, fmt in [(ax[0], S, '%.2f'), (ax[1], P, None)]:
     a.set_xticks(range(5)); a.set_xticklabels(labs5)
     a.set_yticks(range(5)); a.set_yticklabels(labs5)
-    a.set_xlabel('blocco $k$'); a.set_ylabel('iniezione $\\ell$')
+    a.set_xlabel('block $k$'); a.set_ylabel('injection $\\ell$')
     for i in range(5):
         a.add_patch(plt.Rectangle((i-.5, i-.5), 1, 1, fill=False,
                                   edgecolor=ROS, lw=1.4))
@@ -137,8 +137,8 @@ agg_m = [R['levels'][str(k)] for k in Ks]
 mic_m = [Rm['levels'][str(k)] for k in Ks]
 fig, ax = plt.subplots(figsize=(4.6, 2.9))
 x = np.arange(len(Ks)); w = 0.36
-for off, src, lab, hatch in [(-w/2, agg_m, 'soli aggregati', ''),
-                             (w/2, mic_m, 'aumentati', '//')]:
+for off, src, lab, hatch in [(-w/2, agg_m, 'aggregates only', ''),
+                             (w/2, mic_m, 'augmented', '//')]:
     h = [max(min(m['margin']), 1e-6) for m in src]
     col = [VER if m['ok_u'] else ROS for m in src]
     bars = ax.bar(x + off, h, w, color=col, hatch=hatch, alpha=0.85,
@@ -148,13 +148,13 @@ for off, src, lab, hatch in [(-w/2, agg_m, 'soli aggregati', ''),
                 fontsize=7, color=VER if m['ok_u'] else ROS, weight='bold')
 ax.set_yscale('log'); ax.set_ylim(5e-7, 4)
 ax.set_xticks(x); ax.set_xticklabels(['$K=%d$' % k for k in Ks])
-ax.set_ylabel('margine minimo di attribuzione')
-ax.set_title('risoluzione della famiglia annidata per insieme dei momenti')
-leg = [Patch(facecolor=GRI, alpha=.85, label='soli aggregati ($H=24$)'),
+ax.set_ylabel('smallest attribution margin')
+ax.set_title('resolution of the nested family by set of moments')
+leg = [Patch(facecolor=GRI, alpha=.85, label='aggregates only ($H=24$)'),
        Patch(facecolor=GRI, alpha=.85, hatch='//',
-             label='aumentati ($H=24+12$)'),
-       Patch(facecolor=VER, label='partizione risolta'),
-       Patch(facecolor=ROS, label='attribuzione errata')]
+             label='augmented ($H=24+12$)'),
+       Patch(facecolor=VER, label='partition resolved'),
+       Patch(facecolor=ROS, label='wrong attribution')]
 legend_below(ax, ncol=2, handles=leg, gap=0.16)
 fig.tight_layout()
 save(fig, 'F4_risoluzione')

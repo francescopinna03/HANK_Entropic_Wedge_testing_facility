@@ -257,16 +257,16 @@ styles = [BLU, '#4f81bd', ROS, '#d99694']
 for k in range(4):
     hs = quart[k]['high_state_share_eop']
     ax[0].plot(tq, resp['tilt_A%d' % (k + 1)][:H], color=styles[k],
-               label='$Q_%d$, %d%% a reddito alto' % (k + 1, round(100 * hs)))
+               label='$Q_%d$, %d%% high income' % (k + 1, round(100 * hs)))
 ax[0].axhline(0, color='k', lw=0.5)
-ax[0].set_xlabel('trimestri'); ax[0].set_ylabel('consumo aggregato, p.p.')
-ax[0].set_title('(a) churn in un quartile di ricchezza')
+ax[0].set_xlabel('quarters'); ax[0].set_ylabel('aggregate consumption, pp')
+ax[0].set_title('(a) churn in one wealth quartile')
 legend_below(ax[0], ncol=2, gap=0.27)
-ax[1].plot(tq, rr[:H], color=GRI, ls='--', label='taglio del tasso')
-ax[1].plot(tq, ru[:H], color=BLU, label='aumento uniforme del churn')
+ax[1].plot(tq, rr[:H], color=GRI, ls='--', label='rate cut')
+ax[1].plot(tq, ru[:H], color=BLU, label='uniform increase in churn')
 ax[1].axhline(0, color='k', lw=0.5)
-ax[1].set_xlabel('trimestri'); ax[1].set_ylabel('consumo aggregato, p.p.')
-ax[1].set_title('(b) taglio del tasso e churn uniforme')
+ax[1].set_xlabel('quarters'); ax[1].set_ylabel('aggregate consumption, pp')
+ax[1].set_title('(b) rate cut and uniform churn')
 legend_below(ax[1], ncol=1, gap=0.27)
 fig.tight_layout(w_pad=2.0)
 save(fig, 'F0_economia')
