@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{6pt}}
+\graphicspath{{figures/}{../figures/}}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\renewcommand{\theequation}{C.\arabic{equation}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\DEP}{\mathrm{DEP}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{\large\bfseries The numerical laboratory of the minimum-action diagnostic\\[2pt]
+\normalsize\mdseries economic content of the results and structure of the code\\[4pt]
+\normalsize\itshape note accompanying the repository of the thesis \emph{Minimum-action diagnostics\\ of distributional misspecification in HANK models}}
+\author{\normalsize Francesco Pinna\\ \normalsize Department of Economics and Finance, LUISS Guido Carli}
+\date{\normalsize 21 September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent The code collected in the repository reproduces a controlled experiment on a one-asset economy, in which a known misspecification of the income process is injected into a known region of the wealth distribution and the diagnostic has to recover it from the response of consumption alone. In economic terms, the results indicate that the aggregate response of consumption makes the two tails of the distribution visible and its central part almost invisible, that a uniform increase in the frequency of income transitions is nearly indistinguishable, on aggregates alone, from a revision of opposite sign of the interest-rate path, and that adding a few moments on the consumption of the poorer half of the population resolves this confounding, because the two mechanisms leave incompatible distributional footprints. The exercise is in partial equilibrium and its deformation does not separate an effect on expected income from an effect on risk, two limits that coincide with the work of the thesis.
+\end{abstract}
+
+\section{The object of the exercise}\label{sec:object}
+The laboratory asks whether the response of consumption to a shock contains enough information to establish in which region of the wealth distribution a model with heterogeneous agents misrepresents the income risk of households. Answering it requires knowing the correct answer, and the exercise therefore proceeds by injection. It deliberately alters the income process of a known group of households, computes the resulting response of consumption, and asks the diagnostic to attribute the discrepancy from the reference model. The experiments are free of sampling noise, so that the residuals of the moments are exact and every error of attribution is due to the geometry of the problem alone.
+
+With respect to the thesis proposal, the laboratory exercises the household block in isolation. The Jacobian that appears in it is the direct sensitivity of the moments to the controls at a given interest-rate path, that is, the term $J_h$ of the proposal, while the term of equilibrium feedback, $J_m(I-D_m\Phi)^{-1}D_h\Phi$, is absent because the rate is exogenous and there is no market-clearing condition. Closing the equilibrium is the first step of the thesis.
+
+\section{The reference economy}\label{sec:economy}
+The model is the consumption--saving block of an economy in the tradition of Aiyagari (1994) at quarterly frequency. Households have constant-elasticity utility with risk aversion $\gamma=2$ and discount factor $\beta=0.97$, the real rate is $r=0.01$, the borrowing constraint is $a\ge0$, and labour income follows a two-state Markov chain $y\in\{0.70,\,1.30\}$ with probability $0.925$ of remaining in each state. The consumption policy is computed with the endogenous grid method of Carroll (2006) on $120$ points and the distribution evolves with the lotteries of Young (2010). The economy is deliberately poor in assets, with aggregate wealth of about $1.5$ quarters of average income, because the transmission that matters for a HANK model is concentrated on households close to the constraint, and this calibration produces a large mass of them.
+
+\begin{table}[t]
+\centering\small
+\caption{Descriptive statistics by wealth quartile in the steady state. The quarterly marginal propensity to consume out of a transfer and the wealth share are computed on the beginning-of-period distribution. The high-income share is computed on the end-of-period distribution, which is the one on which the deformation acts.}
+\label{tab:quartiles}
+\begin{tabular}{lcccc}
+\toprule
+ & $Q_1$ & $Q_2$ & $Q_3$ & $Q_4$\\
+\midrule
+marginal propensity to consume & $0.80$ & $0.11$ & $0.06$ & $0.05$\\
+share of aggregate wealth & $0.004$ & $0.119$ & $0.305$ & $0.573$\\
+share of high-income households & $0.00$ & $0.47$ & $0.69$ & $0.86$\\
+end-of-period assets & $[0,\,0.19]$ & $[0.24,\,1.21]$ & $[1.34,\,2.43]$ & $[2.62,\,60]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The steady state has a mass of $0.191$ at the constraint, made up almost entirely of households in the low-income state, and an average quarterly marginal propensity to consume of $0.26$. Table~\ref{tab:quartiles} shows the structure that governs all the results below. The first quartile consumes $80$ per cent of a transfer within the quarter and holds a negligible share of wealth, the fourth consumes $5$ per cent of it and holds $57$ per cent of assets, and the composition by income state varies monotonically along the distribution, from the complete absence of high-income households in the first quartile to a share of $86$ per cent in the fourth.
+
+\section{The deformation and its economic content}\label{sec:deformation}
+The control acts on the probabilities of changing income state. For households whose end-of-period wealth $a'$ belongs to region $\mathcal{A}_k$, the off-diagonal transition probabilities are multiplied by a common factor,
+\begin{equation}\label{eq:tilt}
+\Pi_{zz'}\;\longmapsto\;\big(1+\delta_k(t)\big)\,\Pi_{zz'},\qquad z'\neq z,\qquad a'\in\mathcal{A}_k,
+\end{equation}
+and the diagonal is renormalised. Here $\delta_k(t)$ is a scalar, the relative change at time $t$ of the probability of changing state for the households of region $k$, and the regions are wealth quantiles of equal mass. A positive value of $\delta_k$ raises the frequency with which the households of the region change income state, called churn in what follows, and correspondingly lowers its persistence.
+
+The economic content of this deformation depends on the composition of the region by income state, and this is the first fact that the laboratory makes visible. In the first quartile, where high-income households are practically absent, an increase in churn operates as an increase in the probability of leaving the low-income state, and hence as an improvement in the income prospects of households with a high marginal propensity. In the fourth quartile, where high-income households prevail, the same deformation raises mainly the probability of losing the high income and operates as a deterioration in the prospects of those who hold most of the wealth. In the second quartile, where the two states are almost equally represented, the effects on the expected income of the region offset each other and what remains is essentially the change in persistence, that is, the component closest to a deformation of pure risk.
+
+Figure~\ref{fig:economy}, panel (a), reports the response of aggregate consumption to an increase in churn with initial size of $15$ per cent that decays at the quarterly rate $0.85$, injected separately in each quartile. The increase in the first quartile raises consumption progressively up to a peak of $0.33$ percentage points eight quarters after impact, a profile that reflects the gradual exit from the low-income state of households that consume almost all of the additional income. The increases in the third and fourth quartiles lower consumption by $0.10$ and $0.18$ points from impact, with almost flat profiles, compatible with an immediate revision of expected income by households with ample reserves. The increase in the second quartile produces a response of $0.03$ points that dies out quickly. The composition suggests that in the upper quartiles the expected-income channel weighs at least as much as the precautionary one, to which the numerical appendix of June attributed the response, and the experiment that separates the two channels is indicated in Section~\ref{sec:limits}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{F0_economy.pdf}
+\caption{(a) Response of aggregate consumption, in percentage points of the steady state, to an increase in churn $\delta_k(t)=0.15\cdot0.85^{\,t}$ in the quartile $k$ indicated, with the share of high-income households in the quartile. (b) Response of aggregate consumption to an anticipated cut of the rate $\dd r_t=-0.005\cdot0.8^{\,t}$ and to a uniform increase in churn over the whole population, both computed on the nonlinear path.}
+\label{fig:economy}
+\end{figure}
+
+\section{The cost and its form}\label{sec:cost}
+The cost of a deformation is the relative entropy between the deformed and the reference income process, expanded to second order. For a household that changes state with probability $p$ in a quarter, moving that probability to $p(1+\delta)$ costs
+\begin{equation}\label{eq:bernoulli}
+\KL\big(\mathrm{Bern}(p(1+\delta))\,\big\|\,\mathrm{Bern}(p)\big)\;=\;\frac{p\,\delta^2}{2(1-p)}\;+\;O(\delta^3),
+\end{equation}
+because the baseline is a minimum of relative entropy and its curvature at that point is the inverse of the variance of the transition variable. The code adopts the continuous-time limit, in which the weight is the intensity $p$ itself, consistently with the formulation in intensities of the proposal. Aggregating over the households of the region, the cost per quarter of the deformation $\delta_k(t)$ is $\tfrac12\,\bar q_k\,\delta_k(t)^2$ per capita, where
+\begin{equation}\label{eq:qbar}
+\bar q_k\;=\;\sum_{a'\in\mathcal{A}_k}\sum_{z}\mu^{\mathrm{end}}(a',z)\,\big(1-\Pi_{zz}\big)
+\end{equation}
+is the expected number of income transitions that originate in the region, per household and per quarter, and $\mu^{\mathrm{end}}$ is the end-of-period distribution. The economic content of the weight is direct. Tilting a region costs in proportion to how many income transitions actually take place in it, so that a region with few households, or in which households rarely change state, offers no cheap corrections. In this exercise the probability of changing state is the same in the two states, $\bar q_k$ is about $0.019$ in each quartile and the weight reduces to the mass of the region.
+
+The cost per capita is multiplied by $\Neff$, the number of independent individual histories disciplined by the data, because a deformation imposed on $\Neff$ households costs $\Neff$ times the one imposed on a single household. The idiosyncratic deformation is accompanied by the aggregate channel, a path of deviations of the rate $\dd r_t$ with cost $\tfrac12\sum_t(\dd r_t/\sigma_r)^2$ and $\sigma_r$ equal to $25$ quarterly basis points. With all the control paths collected in the vector $\eta$, of dimension $T(1+n_r)$ with $T=40$ quarters and $n_r$ regions, and with $\Omega_\eta^{-1}$ the diagonal matrix of prior precision that collects their weights, the problem solved by the code is
+\begin{equation}\label{eq:problem}
+\min_{\eta}\;\tfrac12\,\eta'\,\Omega_\eta^{-1}\,\eta\;+\;\tfrac{\rho}{2}\,\big\|\hat g-J\eta\big\|^2,
+\end{equation}
+where $\hat g\in\R^{H}$ is the residual of the moments, consisting of $H=24$ quarterly deviations of aggregate consumption, $J$ is the matrix of dimension $H\times T(1+n_r)$ of the responses of the moments to the controls, and $\rho$ is the precision assigned to the moments. The subscript of $\Omega_\eta$ distinguishes this prior covariance of the controls from the sampling covariance of the moments, which carries the same symbol in the thesis proposal. With $\rho=128$ the part of the residual left unexplained by the correction is on average $5$ per cent of its norm.
+
+The solution is linear in the residual, $\eta^\star=M\hat g$ with $M=(\Omega_\eta^{-1}+\rho J'J)^{-1}\rho J'$, and the cost decomposes exactly by blocks,
+\begin{equation}\label{eq:decomposition}
+I\;=\;\tfrac12\,\eta^{\star\prime}\,\Omega_\eta^{-1}\,\eta^\star\;=\;\sum_{b}I_b,\qquad s_b\;=\;\frac{I_b}{I},
+\end{equation}
+where $b$ runs over the aggregate block and the $n_r$ regions and $s_b$ is the share of the cost attributed to the block. The capacity $\bar s_b$ is the largest share that the block can absorb as the residual varies, computed as the largest generalised eigenvalue of the pair of quadratic forms that define $I_b$ and $I$, and attribution uses the fraction of capacity used, $u_b=s_b/\bar s_b$. Finally the detection error probability,
+\begin{equation}\label{eq:dep}
+\DEP\;=\;\Phi\big(-\sqrt{I/2}\,\big),
+\end{equation}
+translates the cost into the probability of mistaking the deformed model for the reference one, in the Gaussian form used by Hansen and Sargent (2008). A value close to $0.5$ indicates a deformation that the moments would not allow one to detect.
+
+\section{What the aggregate response of consumption sees}\label{sec:aggregate}
+Capacity measures how much of the reconciliation cost each block can absorb, and hence how well the aggregate response of consumption can see a deformation in that region. With four regions and $\Neff=8000$ the capacities are $0.931$ for the aggregate channel and $0.443$, $0.022$, $0.069$ and $0.277$ for the four quartiles. The tails of the distribution are visible and the centre is almost invisible, for the reason described in Section~\ref{sec:deformation}. In the first quartile the deformation operates on households with a high marginal propensity, in the fourth on households that hold most of the wealth, while in the second quartile the effects on expected income offset each other and the response of aggregate consumption is minimal. The region in which the deformation is closest to a change in pure risk is the one that aggregate consumption hardly observes.
+
+The controlled injections confirm this geometry. An increase in churn in the first quartile produces a cost $I=2.12$ and a detection error probability of $0.15$, and $41$ per cent of the cost is correctly attributed to the first quartile, but one third falls on the aggregate channel and one fifth on the fourth quartile, because the two tails move aggregate consumption with persistent profiles that the rate can partly imitate. An injection in the second quartile produces a cost of only $0.016$ and an error probability of $0.465$, that is, a deformation that these moments would not in practice allow one to detect. In the absence of noise the fraction of capacity used still attributes it to the correct region, a result that shows the absence of bias in the attribution rule and that with real data would remain buried in sampling variability.
+
+The comparison with the alternative rule has a precise economic content. Attribution based on contrasts between pairs of blocks assigns to the fourth quartile both the injection in the second and the one in the third, because the fourth is the block with the widest aggregate response among those with high wealth. Without the normalisation by capacity, the diagnostic would systematically attribute misspecification to the richest households for the sole reason that their footprint on aggregate consumption is the most extended.
+
+The second relevant fact concerns the monetary channel. Panel (b) of Figure~\ref{fig:economy} shows that an anticipated rate cut of $50$ basis points raises consumption by $0.41$ points on impact and brings it below the steady state after four quarters, down to $-0.21$ points after twelve, whereas a uniform increase in churn lowers it by $0.20$ points on impact and brings it above the steady state after four quarters. The two profiles are almost mirror images, with a cosine of $-0.86$ on the aggregate moments. A generalised reduction in churn would therefore be read in the response of aggregate consumption as a monetary easing, and with a single region the diagnostic attributes the injection of uniform churn to the rate channel with a wide margin. This is a wrong attribution made with confidence, the most insidious case for anyone who assesses transmission on aggregates alone.
+
+\section{The value of distributional moments}\label{sec:distributional}
+The confounding is resolved by adding to the moments the deviations of the consumption of households in the lower half of the wealth distribution for twelve quarters. The rate cut raises the consumption of this group markedly and persistently, from $0.29$ to about $1.6$ points, whereas the uniform increase in churn produces a smaller and hump-shaped response. On the lower half the two mechanisms move in the same direction, with a cosine of $0.70$, while on aggregates they move in opposite directions. A reduction in churn that imitated the monetary easing on aggregate consumption would therefore contradict it on the consumption of the poorer half, and the overall cosine falls to $0.58$.
+
+\begin{table}[t]
+\centering\small
+\caption{Outcome of attribution by fraction of capacity used for each level of the nested family of regions. The margin is the smallest distance, over the injections, between the fraction of the true block and that of the closest competing block.}
+\label{tab:resolution}
+\begin{tabular}{ccccc}
+\toprule
+ & \multicolumn{2}{c}{aggregates only ($H=24$)} & \multicolumn{2}{c}{with the lower half ($H=24+12$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+regions $n_r$ & outcome & margin & outcome & margin\\
+\midrule
+$1$ & wrong & $0.44$ & correct & $0.79$\\
+$2$ & correct & $0.096$ & correct & $0.35$\\
+$4$ & correct & $4.4\times10^{-6}$ & correct & $0.092$\\
+$8$ & wrong & $2.4\times10^{-4}$ & wrong & $5.6\times10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:resolution} summarises the effect on the whole family of partitions. With aggregates alone the partition into four quartiles is resolved with a margin of $4.4\times10^{-6}$, due to the near indistinguishability of the third and fourth quartiles, whose responses are both immediate and almost flat reductions in consumption. Aggregate consumption therefore distinguishes poor from rich households, but separates rich from very rich households with difficulty. With distributional moments the margin rises to $0.092$, and the partition into a single region, which on aggregates alone produced the wrong attribution to the rate, is resolved as well. The partition into eight regions is not resolved in either case. The granularity at which a misspecification can be localised is therefore a joint property of the chosen regions and of the observed moments, and distributional moments are the condition that makes localisation possible.
+
+\section{The scale between the aggregate and the idiosyncratic channel}\label{sec:neff}
+The factor $\Neff$ determines how much a microeconomic explanation costs relative to a macroeconomic one. With $\Neff=1$ the capacity of the aggregate channel collapses to $0.002$ and any residual is attributed to churn, because deforming the income histories of a single representative household is almost free. As $\Neff$ grows the aggregate capacity rises to $0.143$ for $\Neff=100$, to $0.626$ for $\Neff=1000$, to $0.931$ for $\Neff=8000$ and to $0.994$ for $\Neff=10^5$, while that of the first quartile falls from $0.886$ to $0.117$, and the aggregate channel overtakes the first quartile around $\Neff\approx1000$. The value adopted, $8000$, is of the order of magnitude of panels on income and wealth. The economic interpretation is that the relative credibility of the two explanations depends on how many independent individual histories the data have actually disciplined. In the current formulation of the proposal this scale has been moved from the definition of the cost to the covariance of the moments, where it describes the design of the data.
+
+\section{Numerical validation}\label{sec:validation}
+The exact identities of the procedure hold at the limits of machine precision. The decomposition \eqref{eq:decomposition} has zero discrepancy in double precision, and the four-region responses obtained by adding the eight-region columns coincide with those computed directly to within $2.2\times10^{-8}$ in relative terms. The null distribution of the shares, a weighted sum of chi-square variables computed by the quadrature of Imhof (1961), returns a p-value of $0.03708$ against $0.03681$ over $4\times10^5$ Monte Carlo draws, a discrepancy below the standard error. The linearisation error, measured as the relative distance between the nonlinear response and the prediction of the Jacobian, lies between $0.8$ and $4.2$ per cent depending on the injection.
+
+\section{Scope and limits}\label{sec:limits}
+Three limits define the work of the thesis. The first is partial equilibrium. The rate is exogenous and the responses incorporate the anticipation of the announced paths by households but no response of prices, so that the confounding between rate and churn has to be verified in the model in which the rate responds to aggregate demand through the monetary policy rule and the asset market clears.
+
+The second limit is the nature of the deformation. A symmetric increase in churn changes at the same time the persistence of income and, through the composition of the region, expected income, and Section~\ref{sec:deformation} shows that in the tails the second effect is relevant. Separating the correction of propagation from the correction of risk requires two deformations per region, one that shifts expected income by changing the two transition probabilities asymmetrically and one that changes persistence at unchanged expected income. This is the parameterisation that, in the Markov-chain version, makes the frontier between propagation cost and risk cost of the proposal traceable, and it is also the experiment that allows the precautionary channel to be weighed against the expected-income channel in the upper quartiles.
+
+The third limit concerns the scale convention. The weight \eqref{eq:qbar} adopts the continuous-time form, while the exact discrete-time calculation \eqref{eq:bernoulli} would multiply it by $1/(1-p)\approx1.08$. Since the transition probability is the same in all regions, the factor rescales the idiosyncratic blocks uniformly and is equivalent to an increase in $\Neff$ from $8000$ to about $8650$, a change well within the sensitivity analysis of Section~\ref{sec:neff}. The Jacobian is moreover computed by direct perturbations of the nonlinear path, an exact but costly procedure that in the full model will be replaced by the fake-news algorithm of Auclert, Bardóczy, Rognlie and Straub (2021), and the horizon of $40$ quarters truncates the tails of the most persistent responses.
+
+\section{Structure of the code and reproduction}\label{sec:code}
+At the date of this note the repository contains seven Python files, listed in Table~\ref{tab:code} with their economic role. The whole exercise is reproduced by running the four analysis scripts in sequence with the command \texttt{make}, in less than a minute on an ordinary machine and with NumPy, SciPy and Matplotlib as the only dependencies.
+
+\begin{table}[t]
+\centering\small
+\caption{Files of the repository and their function.}
+\label{tab:code}
+\begin{tabular}{lp{11cm}}
+\toprule
+file & function\\
+\midrule
+\texttt{model.py} & reference economy, steady state, wealth regions and weights \eqref{eq:qbar}, deformation \eqref{eq:tilt}, transition path under perfect foresight, Jacobian by direct perturbations\\
+\texttt{entropic.py} & prior precision $\Omega_\eta^{-1}$, solution of \eqref{eq:problem}, decomposition \eqref{eq:decomposition}, capacity, detection error probability, null distribution by Imhof quadrature\\
+\texttt{run\_all.py} & controlled injections and attribution over the nested family of regions with aggregate moments only, validation, sensitivity to $\Neff$\\
+\texttt{run\_micro.py} & the same analysis with the moments of the lower half of the distribution, comparison of Table~\ref{tab:resolution}\\
+\texttt{economics.py} & descriptive statistics of Table~\ref{tab:quartiles}, responses and confounding of Figure~\ref{fig:economy}\\
+\texttt{figures.py} & figures of the numerical appendix of June\\
+\texttt{plotstyle.py} & common style of the figures and production of PDF files identical at every run\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{References}
+{\small\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\everypar{\hangindent=1.2em\hangafter=1}
+Aiyagari, S.\,R. (1994). Uninsured idiosyncratic risk and aggregate saving. \emph{Quarterly Journal of Economics}, 109(3), 659--684.
+
+Auclert, A., Bardóczy, B., Rognlie, M., and Straub, L. (2021). Using the sequence-space Jacobian to solve and estimate heterogeneous-agent models. \emph{Econometrica}, 89(5), 2375--2408.
+
+Carroll, C.\,D. (2006). The method of endogenous gridpoints for solving dynamic stochastic optimization problems. \emph{Economics Letters}, 91(3), 312--320.
+
+Hansen, L.\,P., and Sargent, T.\,J. (2008). \emph{Robustness}. Princeton University Press.
+
+Imhof, J.\,P. (1961). Computing the distribution of quadratic forms in normal variables. \emph{Biometrika}, 48(3/4), 419--426.
+
+Young, E.\,R. (2010). Solving the incomplete markets model with aggregate uncertainty using the Krusell--Smith algorithm and non-stochastic simulations. \emph{Journal of Economic Dynamics and Control}, 34(1), 36--41.
+\par}
+
+\end{document}

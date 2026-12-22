@@ -258,7 +258,7 @@ In the model every change of earnings state moves income by a third or more, so 
 
 The income process of the reference model is calibrated on individual earnings in the United States, while the question of the survey concerns the net income of the household, and the comparison of levels reflects this difference as well. The stated probabilities are averages of individual answers, and half of the employed answer zero to the question on job loss. The second measure of job loss also counts the respondents who move to study, to the care of the household or to inability to work, which the question need not cover, and neither measure records a spell of unemployment that begins and ends between two waves. The question on income does not state the base of the change. The figures above read it as income in 12 months relative to current income. If it is read as the income of the next 12 months relative to that of the last 12, the changes of earnings state that occurred during the last year already place 26 percent of the households of the model beyond 8 percent, against the 21 percent stated in the survey, and no change of the transition probabilities reconciles the two.
 
-The comparison is computed by `make results_survey.json` from the tables `survey_microdata.csv` and `survey_labour.csv` described in Section 9, on the eleven countries, from wave 31 and without wave 40, in which the probabilities assigned to the intervals of income growth are at odds with the point forecasts of the same respondents.
+The comparison is computed by `make results/results_survey.json` from the tables `survey_microdata.csv` and `survey_labour.csv` described in Section 9, on the eleven countries, from wave 31 and without wave 40, in which the probabilities assigned to the intervals of income growth are at odds with the point forecasts of the same respondents.
 
 ## 8. Limits
 
@@ -273,24 +273,33 @@ The comparison is computed by `make results_survey.json` from the tables `survey
 
 ## 9. Code
 
+| Location | Content |
+|---|---|
+| `src/` | modules of the model and of the method, reading of the data and style of the figures |
+| `scripts/` | experiments, collection of the data, descriptive statistics and figures |
+| `results/` | results of the experiments, one JSON file for each run |
+| `data/` | public data and tables computed from the microdata of the survey |
+| `figures/`, `docs/` | figures, and notes on the two-state example |
+| `exercises/` | three exercises on the income process, each with its own code, outputs and README |
+
 ### Reproducing the results
 
 ```
 pip install -r requirements.txt
 make
-python3 run_channels.py --closure hank
-python3 run_channels.py --closure hank --expectations
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate
-HANK_CALIBRATION=liquid python3 run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate --households 80000
+python3 scripts/run_channels.py --closure hank
+python3 scripts/run_channels.py --closure hank --expectations
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate
+HANK_CALIBRATION=liquid python3 scripts/run_channels.py --closure hank --expectations --groups income --sigma 0.2,0.3,0.9 --aggregate --households 80000
 ```
 
-`make` runs the household block in isolation, the version with bond-market clearing and the HANK model in the two-state example, and takes a few minutes. The parameterisation is selected by the environment variable `HANK_CALIBRATION`, for instance `HANK_CALIBRATION=liquid python3 run_ge.py --closure hank`. The first two rows of the table of Section 6 are produced by `run_ge.py --closure hank`, the last three by `run_channels.py --closure hank`, with the options shown above for the expectations, with `--aggregate` to leave out the consumption of the poorer half and with `--households` to set $`N`$. The same script prints the error of the linear approximation for each block of responses.
+`make` runs the household block in isolation, the version with bond-market clearing and the HANK model in the two-state example, and takes a few minutes. The parameterisation is selected by the environment variable `HANK_CALIBRATION`, for instance `HANK_CALIBRATION=liquid python3 scripts/run_ge.py --closure hank`. The first two rows of the table of Section 6 are produced by `run_ge.py --closure hank`, the last three by `run_channels.py --closure hank`, with the options shown above for the expectations, with `--aggregate` to leave out the consumption of the poorer half and with `--households` to set $`N`$. The same script prints the error of the linear approximation for each block of responses.
 
 ### Data
 
 ```
-python3 run_data.py --fetch
+python3 scripts/run_data.py --fetch
 ```
 
 `run_data.py` collects the public data for the application of Section 7, writes them as tables in `data/` and prints descriptive checks on the shocks, on the calendar of the survey and on its published statistics. No response to a monetary policy shock is estimated at this stage. The files obtained from the ECB and from Eurostat are stored outside the repository, in the folder named by the environment variable `HANK_DATA` (by default `HANK_data` in the home directory), and `data/manifest.csv` records the address, the date of retrieval and the SHA-256 digest of each. Without options the script compares the stored files with the manifest and rebuilds the tables. With `--fetch` it first downloads the files that are missing, and with `--update` it downloads all of them again and reports how many rows of each table the new releases have added or revised.
@@ -329,34 +338,38 @@ The microdata are read from the folder `ces` under `HANK_DATA` when the monthly 
 
 ### Files
 
-| File | Content |
+| Module in `src/` | Content |
 |---|---|
 | `model.py` | household problem, steady state, wealth groups, alternative transition probabilities, perfect-foresight paths, expected income by group, probabilities stated by the households of each liquidity group |
 | `closure.py` | equilibrium with bond-market clearing, HANK equilibrium, linearised equilibrium systems |
 | `entropic.py` | quadratic problem of Section 4, division of the minimised objective, detection error probability, precision requirement |
 | `channels.py` | the two types of change and their experiments |
 | `exact.py` | exact distance, at given decisions of households and with re-optimisation |
+| `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
+| `plotstyle.py` | common style of the figures |
+
+| Script in `scripts/` | Content |
+|---|---|
 | `run_all.py`, `run_micro.py` | experiments on the household block in isolation, with aggregate consumption and with the consumption of the poorer half |
 | `run_ge.py` | experiments with one type of change, with bond-market clearing or in the HANK model (`--closure hank`) |
 | `run_channels.py` | experiments with two types of change |
 | `run_exact.py`, `run_exact_reopt.py` | comparison between exact and approximate distance |
-| `economics.py`, `figures.py`, `plotstyle.py` | descriptive statistics and figures of the two-state example, and with `--survey` the comparison in levels between the reference model and the survey and the responses of the probabilities stated in the model |
-| `data.py` | download of the public data, comparison with the manifest, tables of `data/` |
+| `economics.py`, `figures.py` | descriptive statistics and figures of the two-state example, and with `--survey` the comparison in levels between the reference model and the survey and the responses of the probabilities stated in the model |
 | `run_data.py` | collection of the data and descriptive checks |
 
 ### Exercises on the income process
 
-Three folders ask which information on household income supports the conclusions of the model on the distribution of consumption responses. They use the model of commit 33a4886, and each has its own README with results, files, commands and limits.
+Three exercises ask which information on household income supports the conclusions of the model on the distribution of consumption responses. They use the model of commit 33a4886, and each has its own README with results, files, commands and limits.
 
-| Folder | Content |
+| Folder in `exercises/` | Content |
 |---|---|
-| `controesempio/` (counterexample) | an alternative model with the same aggregate consumption, average income by wealth group and 16 probabilities of a rise and of a fall of income as the reference, in which the ranking of the consumption responses of the two groups is reversed |
-| `redditi_annui/` (annual income) | the distance of the alternatives in which the two groups respond equally, when the risk of a fall of annual income is restricted in one income band |
-| `spec3/` (survey application) | probabilities of a fall of income by liquidity and initial income, and their relation with aggregate labour income, in the Spanish Encuesta de Condiciones de Vida, and stated probabilities by the same cells in the ECB Consumer Expectations Survey |
+| `counterexample/` | an alternative model with the same aggregate consumption, average income by wealth group and 16 probabilities of a rise and of a fall of income as the reference, in which the ranking of the consumption responses of the two groups is reversed |
+| `annual_income/` | the distance of the alternatives in which the two groups respond equally, when the risk of a fall of annual income is restricted in one income band |
+| `survey/` | probabilities of a fall of income by liquidity and initial income, and their relation with aggregate labour income, in the Spanish Encuesta de Condiciones de Vida, and stated probabilities by the same cells in the ECB Consumer Expectations Survey |
 
 ### Earlier versions kept in the code
 
-Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/nota_codice.pdf` describes the former, and `docs/appendice_numerica_toy.pdf` is an earlier numerical appendix on the same version.
+Two simpler versions of the economy preceded the HANK model and remain available. One solves the household problem at a given path of the real rate, without market clearing, and the other lets the real rate clear the bond market with exogenous income. In both, household income is the earnings state itself, so that a change of the income process also changes aggregate income. With aggregate consumption and the consumption of the poorer half, the version without market clearing recovers the source with 1, 2 and 4 wealth groups, and the version with bond-market clearing with 1 and 4 groups. `docs/code_note.pdf` describes the former, and `docs/numerical_appendix.pdf` is an earlier numerical appendix on the same version.
 
 ## References
 

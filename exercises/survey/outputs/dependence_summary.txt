@@ -1,0 +1,48 @@
+SPECIFICATION 3: EXPLORATORY CHECK ON DEPENDENCE ACROSS YEARS, SUMMARY
+Exploratory, after the opening of 20 December. Single run: 21 December 2026, from 11:34:56 to 11:35:01. SHA-256 and seed recorded at 11:33:41.
+Sample, loadings, covariance and p-value of the opening recovered with discrepancy 0.0e+00. Relative falls, points per 1% of real aggregate labour income.
+
+1. THE THREE STATISTICS (estimate; standard error and ratio with four variances; bootstrap p-value)
+   Primary contrast of the protocol (without liquidity: lower minus upper band)
+      estimate -0.173 | by year 0.282 (ratio -0.61) | lag 1 0.302 (-0.57) | lag 2 0.303 (-0.57) | jackknife 0.330 (-0.52) | bootstrap p-value 0.604
+      dropping one year: from -0.291 to 0.031; most influential year 2011 (without it: 0.031); stable sign: no; smallest ratio 0.09
+      autocorrelation of the disturbances across years: 0.33 at lag 1, 0.50 at lag 2 | of the scores: 0.15 and -0.07
+      reading with the thresholds of the protocol and the largest standard error: not distinguishable | holds at 5% against the simulated critical values: never
+      simulated p-value of the observed ratio, by autocorrelation of the disturbances 0 / 0.3 / 0.5 / 0.8: jackknife 0.592 / 0.660 / 0.681 / 0.739 | by year 0.586 / 0.657 / 0.676 / 0.730 | lag 2 0.660 / 0.712 / 0.713 / 0.754
+   Liquidity, same band shares in the two groups
+      estimate -0.513 | by year 0.194 (ratio -2.64) | lag 1 0.172 (-2.97) | lag 2 0.156 (-3.29) | jackknife 0.242 (-2.12) | bootstrap p-value 0.008
+      dropping one year: from -0.704 to -0.414; most influential year 2011 (without it: -0.704); stable sign: yes; smallest ratio 2.18
+      autocorrelation of the disturbances across years: 0.16 at lag 1, -0.01 at lag 2 | of the scores: -0.21 and -0.11
+      reading with the thresholds of the protocol and the largest standard error: indicative | holds at 5% against the simulated critical values: never
+      simulated p-value of the observed ratio, by autocorrelation of the disturbances 0 / 0.3 / 0.5 / 0.8: jackknife 0.051 / 0.096 / 0.124 / 0.163 | by year 0.032 / 0.063 / 0.092 / 0.127 | lag 2 0.026 / 0.043 / 0.061 / 0.075
+   Liquidity, shares of the liquid model (exercise C)
+      estimate -0.678 | by year 0.246 (ratio -2.76) | lag 1 0.225 (-3.01) | lag 2 0.208 (-3.26) | jackknife 0.296 (-2.29) | bootstrap p-value 0.012
+      dropping one year: from -0.892 to -0.577; most influential year 2011 (without it: -0.892); stable sign: yes; smallest ratio 2.32
+      autocorrelation of the disturbances across years: 0.40 at lag 1, 0.22 at lag 2 | of the scores: -0.16 and -0.10
+      reading with the thresholds of the protocol and the largest standard error: indicative | holds at 5% against the simulated critical values: up to 0.0
+      simulated p-value of the observed ratio, by autocorrelation of the disturbances 0 / 0.3 / 0.5 / 0.8: jackknife 0.037 / 0.080 / 0.103 / 0.142 | by year 0.027 / 0.059 / 0.085 / 0.119 | lag 2 0.030 / 0.050 / 0.060 / 0.076
+
+   Standard errors of the four loadings (without_low, without_high, with_low, with_high): by year [0.176, 0.278, 0.157, 0.219] | lag 1 [0.174, 0.295, 0.13, 0.25] | lag 2 [0.159, 0.304, 0.14, 0.26] | jackknife [0.201, 0.345, 0.193, 0.247]
+   In the recorded simulation, without true autocorrelation, the estimated autocorrelation of the disturbances averages -0.08 (5%-95%: from -0.41 to 0.25); with a true value of 0.5: 0.21 (from -0.15 to 0.53).
+   The bootstrap p-value does not account for correlation across years.
+
+2. SMALLEST REMAINING GAP (share of the initial gap that remains at the cost of the equalisation with aggregates only), by covariance of the loadings
+   liquid two groups  by year: 51.9% at radius 2, 10.8% at radius 3 (reference at distance 2.78) | lag 1: 65.9% at radius 2, 21.4% at radius 3 (reference at distance 3.12) | lag 2: 78.0% at radius 2, 31.4% at radius 3 (reference at distance 3.44) | jackknife: 30.0% at radius 2, 0.2% at radius 3 (reference at distance 2.29)
+   liquid four cells  by year: 53.5% at radius 2, 11.1% at radius 3 (reference at distance 2.84) | lag 1: 66.8% at radius 2, 22.5% at radius 3 (reference at distance 3.12) | lag 2: 80.3% at radius 2, 31.7% at radius 3 (reference at distance 3.44) | jackknife: 32.6% at radius 2, 1.2% at radius 3 (reference at distance 2.48)
+   total  two groups  by year: 27.8% at radius 2, 8.0% at radius 3 (reference at distance 2.80) | lag 1: 29.1% at radius 2, 9.5% at radius 3 (reference at distance 2.89) | lag 2: 34.1% at radius 2, 14.0% at radius 3 (reference at distance 3.20) | jackknife: 21.5% at radius 2, 3.3% at radius 3 (reference at distance 2.48)
+   total  four cells  by year: 33.3% at radius 2, 14.3% at radius 3 (reference at distance 2.84) | lag 1: 37.9% at radius 2, 19.1% at radius 3 (reference at distance 3.12) | lag 2: 42.4% at radius 2, 23.5% at radius 3 (reference at distance 3.44) | jackknife: 25.0% at radius 2, 7.7% at radius 3 (reference at distance 2.48)
+   Additional cost of equalisation relative to aggregates only, two groups, radius 2: liquid by year +152%, lag 1 +195%, lag 2 +230%, jackknife +84% | total by year +69%, lag 1 +73%, lag 2 +86%, jackknife +53%
+   Jackknife covariance, two groups, by radius (later calculation on the model, from the saved covariance):
+      liquid 1.50: 62.0% | 2.00: 30.0% | 2.25: 18.4% | 2.50: 9.5% | 2.75: 3.3% | 3.00: 0.2% | 3.50: 0.0%
+      total  1.50: 37.3% | 2.00: 21.5% | 2.25: 15.5% | 2.50: 10.4% | 2.75: 6.4% | 3.00: 3.3% | 3.50: 0.1%
+
+3. READING
+   The primary contrast remains not distinguishable and its sign depends on one year (2011).
+   The two liquidity contrasts remain indicative: between 2.1 and 3.3 standard errors depending on the variance, with the same sign in the 20 estimates without one year.
+   Against the simulated critical values they reach 5% only without autocorrelation of the disturbances across years. The estimated autocorrelation is positive.
+   The smallest remaining gap depends on the covariance. With the jackknife, the least biased in the simulation, it is 30.0% in liquid and 21.5% in total at radius 2.
+   The variances with lags raise the gap but underestimate with 20 years: they are not to be used as support.
+   The reference remains outside radius 2 with all four covariances.
+   Limits: 20 years; a single design of the disturbances in the simulation; local problem; invariance assumption.
+
+Files: dependence_results.json; script dipendenza_spec3.py
