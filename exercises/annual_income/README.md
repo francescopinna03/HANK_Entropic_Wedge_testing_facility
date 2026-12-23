@@ -38,7 +38,16 @@ The first two columns of figures report the share of the initial difference betw
 | `two` | `liquid` | 42.67% | 26.25% | 0.6053 |
 | `two` | `total` | 27.68% | 18.51% | 0.7925 |
 
-The initial difference is 0.1404 percentage points in `liquid` and 0.4549 in `total`. The distance of the equalisation without restriction varies with the specification and with the parameterisation, and the two bands are to be compared within each row. The figures are solutions of the nonlinear problem on 120 points for bonds and 40 quarters. On the grid of 480 points and 64 quarters the comparison is made on the linearised problem, which gives 0.04% and 21.68% for `bd` and 41.91% and 25.31% for `two` in `liquid`, 1.09% and 15.22% for `bd` and 27.71% and 18.31% for `two` in `total`. With `free` the linearised problem gives 0.06% and 20.67% in `liquid`, 1.09% and 14.72% in `total` on the same grid.
+The initial difference is 0.1404 percentage points in `liquid` and 0.4549 in `total`. The distance of the equalisation without restriction varies with the specification and with the parameterisation, and the two bands are to be compared within each row. The figures are solutions of the nonlinear problem on 120 points for bonds and 40 quarters. On the grid of 480 points and 64 quarters the nonlinear problem gives the following figures, with an initial difference of 0.1401 percentage points in `liquid` and 0.4536 in `total`.
+
+| Specification | Parameterisation | Remaining share, restriction in L | Remaining share, restriction in U | Distance with the restriction in U over distance with the restriction in L |
+|---|---|---:|---:|---:|
+| `bd` | `liquid` | 0.05% | 22.44% | 1.6582 |
+| `bd` | `total` | 1.18% | 14.97% | 1.3498 |
+| `two` | `liquid` | 42.70% | 26.22% | 0.6044 |
+| `two` | `total` | 27.59% | 18.30% | 0.7896 |
+
+On the same grid the linearised problem gives 0.04% and 21.68% for `bd` and 41.91% and 25.31% for `two` in `liquid`, 1.09% and 15.22% for `bd` and 27.71% and 18.31% for `two` in `total`. With `free` the linearised problem gives 0.06% and 20.67% in `liquid`, 1.09% and 14.72% in `total` on the same grid.
 
 ## Linearised problem
 
@@ -86,6 +95,7 @@ do
   for law in bd two
   do
     python code/check_sign.py "$cal" "$law" --repo "$REPO" --out replica
+    python code/check_sign.py "$cal" "$law" --repo "$REPO" --out replica --fine
     python code/check_sign.py "$cal" "$law" --repo "$REPO" --out replica --local --fine
   done
   python code/check_sign.py "$cal" two --repo "$REPO" --out replica --dynamic
@@ -95,7 +105,7 @@ done
 python code/table.py --out replica
 ```
 
-The calculations were run with Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0 and repeated with Python 3.13.18, NumPy 2.5.3 and SciPy 1.18.1. The JSON files store the numerical results, and the complete runs also produce the vectors of the deviations in NPZ format. The files of `free` were produced with the second set of versions.
+The calculations were run with Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0 and repeated with Python 3.13.18, NumPy 2.5.3 and SciPy 1.18.1. The JSON files store the numerical results, and the complete runs also produce the vectors of the deviations in NPZ format. The files of `free` and those of the nonlinear problem on the grid of 480 points were produced with the second set of versions. On that grid a run of the nonlinear problem took about 8 minutes with `two` and about 70 with `bd`.
 
 Four options reproduce the checks of the last section. Their results are written to the output folder and are not stored in `outputs`.
 

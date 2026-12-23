@@ -103,6 +103,18 @@ for law in ("bd", "two", "free"):
         s = [m[i]/math.sqrt(r["restrictions"][key]["additional_cost_local"]) for i, key in enumerate(names)]
         print(f"{law:6s} {cal:6s} {m[0]:7.3f} {s[0]:7.3f} {m[1]:7.3f} {s[1]:7.3f}")
 
+print("\n              Nonlinear problem, 480×64: remaining share of the initial gap, in %")
+print("class  cal.          L        U    KL(U)/KL(L)")
+for law in ("bd", "two"):
+    for cal in ("liquid", "total"):
+        r = read(f"{law}_{cal}_480_64")
+        audit(r)
+        a = [r["restrictions"][key] for key in names]
+        nonlin = [v["solution"]["gap"]/r["reference_gap"] for v in a]
+        ratio = a[1]["solution_gap_closed"]["KL"]/a[0]["solution_gap_closed"]["KL"]
+        print(f"{law:6s} {cal:6s} {pct(nonlin)}      {ratio:7.4f}")
+        assert (nonlin[1] > nonlin[0]) == (law == "bd") and (ratio > 1) == (law == "bd")
+
 print("\nSpain. Estimates and jackknife standard errors from the saved aggregate results")
 for name, r in read("ECV_extract").items():
     b, V = r["loadings"], r["jackknife_covariance"]

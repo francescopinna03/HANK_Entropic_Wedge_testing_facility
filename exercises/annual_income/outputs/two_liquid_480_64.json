@@ -1,0 +1,226 @@
+{
+  "calibration": "liquid",
+  "grid": 480,
+  "quarters": 64,
+  "income_growth": 0.47811515330917764,
+  "reference_gap": 0.14013534617192125,
+  "A_local": 1.794924173189114e-05,
+  "loadings_local_equalisation": [
+    0.17158197911984915,
+    0.3200801374036987,
+    -0.13714667572545725,
+    -0.0868265738172559
+  ],
+  "restrictions": {
+    "upper two thirds": {
+      "additional_cost_nonlinear": 0.8329114199173953,
+      "additional_cost_local": 0.7924078848287648,
+      "remaining_share_nonlinear": 0.2621937726995158,
+      "remaining_share_local": 0.25306712063229353,
+      "multipliers_gap_closed": [
+        0.00014758895634340056
+      ],
+      "multipliers": [
+        0.00010894286266459158
+      ],
+      "steps": 3,
+      "solution": {
+        "KL": 1.737158226653785e-05,
+        "KL_over_A_local": 0.9678170546710649,
+        "gap": 0.036742615101403864,
+        "closed_share": 0.7378062273002332,
+        "cells": [
+          15.979816604282119,
+          22.052826325951873,
+          27.598006727292535,
+          33.45969843071572
+        ],
+        "loadings": [
+          0.06903701815550099,
+          0.1079718572623889,
+          -0.0567470944883399,
+          0.10797185726236662
+        ],
+        "loadings_reclassified": [
+          0.06903701815550099,
+          0.10797185726238148,
+          -0.0567470944883399,
+          0.10797185726236662
+        ],
+        "reclassified_mass_pp": 2.6567164334594305e-15,
+        "aggregate_consumption_pp": 1.0988240636652436e-13,
+        "max_relative_probability_change": 0.0187077395263886,
+        "minimum_multiplier": 0.9940202803201247,
+        "max_multiplier_change": 0.018707739526388517,
+        "max_abs_delta_pp": 0.18289063249162796,
+        "equilibrium_output_pp": 4.575503401102074e-11,
+        "equilibrium_rate": 8.9829185756507e-14,
+        "equilibrium_residual": 2.899902540320909e-13
+      },
+      "solution_gap_closed": {
+        "KL": 3.1840571518012996e-05,
+        "KL_over_A_local": 1.773922931877427,
+        "gap": 3.863576125695545e-12,
+        "closed_share": 0.9999999999724297,
+        "cells": [
+          15.991301352559471,
+          22.070677283922425,
+          27.588123863512568,
+          33.477549388686235
+        ],
+        "loadings": [
+          0.09305790140478307,
+          0.145307963108439,
+          -0.07741756207667186,
+          0.1453079631083424
+        ],
+        "loadings_reclassified": [
+          0.09305790140478307,
+          0.14530796310843155,
+          -0.07741756207667186,
+          0.1453079631083424
+        ],
+        "reclassified_mass_pp": 2.71384603354533e-15,
+        "aggregate_consumption_pp": 3.5162370037287794e-12,
+        "max_relative_probability_change": 0.025367373021774497,
+        "minimum_multiplier": 0.9918595322035053,
+        "max_multiplier_change": 0.02536737302177454,
+        "max_abs_delta_pp": 0.24799655191152237,
+        "equilibrium_output_pp": 6.465480790606293e-11,
+        "equilibrium_rate": 5.906733435701028e-14,
+        "equilibrium_residual": 4.818367926873179e-13
+      }
+    },
+    "bottom third": {
+      "additional_cost_nonlinear": 2.0327512605680362,
+      "additional_cost_local": 1.9637934983661067,
+      "remaining_share_nonlinear": 0.4269872542251404,
+      "remaining_share_local": 0.4191339024033911,
+      "multipliers_gap_closed": [
+        0.00047827546914189895
+      ],
+      "multipliers": [
+        0.00027478737430316157
+      ],
+      "steps": 3,
+      "solution": {
+        "KL": 1.7371582266823123e-05,
+        "KL_over_A_local": 0.9678170546869583,
+        "gap": 0.05983600668180156,
+        "closed_share": 0.5730127457751211,
+        "cells": [
+          15.979356223575639,
+          22.058022374757005,
+          27.65768563688662,
+          33.475599184406775
+        ],
+        "loadings": [
+          0.06807411057289545,
+          0.11883963413406665,
+          0.06807411057288429,
+          0.14122902048131633
+        ],
+        "loadings_reclassified": [
+          0.06807314209203992,
+          0.11883906114271439,
+          0.06807014292416988,
+          0.14122676135822929
+        ],
+        "reclassified_mass_pp": 6.678571692354755e-07,
+        "aggregate_consumption_pp": 5.27435550559317e-13,
+        "max_relative_probability_change": 0.01958577602084266,
+        "minimum_multiplier": 0.994755270586079,
+        "max_multiplier_change": 0.019585776020842507,
+        "max_abs_delta_pp": 0.19147449424546936,
+        "equilibrium_output_pp": 3.24812393219446e-11,
+        "equilibrium_rate": 1.0368095271218181e-13,
+        "equilibrium_residual": 1.829647544582258e-13
+      },
+      "solution_gap_closed": {
+        "KL": 5.268368801631044e-05,
+        "KL_over_A_local": 2.935148392519847,
+        "gap": -2.4424906541753444e-13,
+        "closed_share": 1.000000000001743,
+        "cells": [
+          16.00313812559401,
+          22.09943770793261,
+          27.681467538904982,
+          33.52487602483032
+        ],
+        "loadings": [
+          0.11781506074728142,
+          0.2054617227437989,
+          0.11781506074725541,
+          0.24429381581876827
+        ],
+        "loadings_reclassified": [
+          0.11780913158341139,
+          0.20545133124260812,
+          0.11779656855333567,
+          0.24428159085694948
+        ],
+        "reclassified_mass_pp": 4.674972006093944e-06,
+        "aggregate_consumption_pp": 1.5823066516779509e-12,
+        "max_relative_probability_change": 0.03422599699997342,
+        "minimum_multiplier": 0.9909102130937912,
+        "max_multiplier_change": 0.03422599699997332,
+        "max_abs_delta_pp": 0.33460024553751966,
+        "equilibrium_output_pp": 4.982068304658214e-11,
+        "equilibrium_rate": 6.758135717710445e-14,
+        "equilibrium_residual": 3.3439917501709715e-13
+      }
+    }
+  },
+  "law": "two",
+  "dynamic": false,
+  "cell_masses": [
+    0.3149316482831902,
+    0.2809712091152608,
+    0.01840168505014314,
+    0.3856954575514137
+  ],
+  "baseline": [
+    0.44280074242115663,
+    0.3026653962492354
+  ],
+  "F_ref": [
+    15.946808959762693,
+    22.00120334486379,
+    27.62513837307368,
+    33.408075449627646
+  ],
+  "unrestricted_equalisation": {
+    "KL": 1.737158226634213e-05,
+    "KL_over_A_local": 0.967817054660161,
+    "gap": -1.021405182655144e-12,
+    "closed_share": 1.0000000000072886,
+    "cells": [
+      16.028081450109774,
+      22.152406221878085,
+      27.558872563721494,
+      33.36317381956205
+    ],
+    "loadings": [
+      0.1699851798977074,
+      0.31624782433222465,
+      -0.13859801115597237,
+      -0.09391384011742354
+    ],
+    "loadings_reclassified": [
+      0.1699851798977074,
+      0.3162478243331832,
+      -0.13859801115597237,
+      -0.09391384011742354
+    ],
+    "reclassified_mass_pp": 1.2708248000925255e-13,
+    "aggregate_consumption_pp": 3.3843781160889504e-12,
+    "max_relative_probability_change": 0.019768721009485013,
+    "minimum_multiplier": 0.9972854071916929,
+    "max_multiplier_change": 0.01976872100948484,
+    "max_abs_delta_pp": 0.1932630013302905,
+    "equilibrium_output_pp": 8.9312419894711e-11,
+    "equilibrium_rate": 1.8533785617336207e-14,
+    "equilibrium_residual": 6.505906924303417e-13,
+    "ratio_to_local": 0.967817054660161
+  }
+}
