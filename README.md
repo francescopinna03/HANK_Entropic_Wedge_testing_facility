@@ -258,6 +258,18 @@ In the model every change of earnings state moves income by a third or more, so 
 
 The income process of the reference model is calibrated on individual earnings in the United States, while the question of the survey concerns the net income of the household, and the comparison of levels reflects this difference as well. The stated probabilities are averages of individual answers, and half of the employed answer zero to the question on job loss. The second measure of job loss also counts the respondents who move to study, to the care of the household or to inability to work, which the question need not cover, and neither measure records a spell of unemployment that begins and ends between two waves. The question on income does not state the base of the change. The figures above read it as income in 12 months relative to current income. If it is read as the income of the next 12 months relative to that of the last 12, the changes of earnings state that occurred during the last year already place 26 percent of the households of the model beyond 8 percent, against the 21 percent stated in the survey, and no change of the transition probabilities reconciles the two.
 
+The folder `exercises/survey` reports the stated probabilities also by quintile of household income. The table compares them with the reference model, in which the quintiles are those of current earnings and an earnings state that lies across two quintiles is divided between them in proportion. The figures are the probabilities of a fall of income by 8 percent or more over the next 12 months, in percent, and those of the survey refer to the eleven countries from wave 28.
+
+| Quintile of income | Reference model, without sufficient liquidity | Reference model, with sufficient liquidity | Survey, without sufficient liquidity | Survey, with sufficient liquidity |
+|---|---:|---:|---:|---:|
+| 1 | 6.5 | 8.3 | 14.3 | 9.3 |
+| 2 | 11.0 | 12.8 | 13.8 | 7.8 |
+| 3 | 15.1 | 15.1 | 12.6 | 7.6 |
+| 4 | 17.1 | 20.2 | 12.1 | 6.7 |
+| 5 | 20.8 | 24.9 | 13.2 | 6.9 |
+
+In the model the probability of a fall rises with earnings, because earnings return towards their average, and within a quintile the two groups have the same transition probabilities and differ only in their distribution over the earnings states of the quintile. The households without liquidity are therefore less likely to see their income fall than the others by 1.8 to 4.0 points in four quintiles, and equally likely in the third, which lies within one earnings state. In the survey they are more likely by 5.0 to 6.3 points in every quintile. The two groups also differ in their composition by income, since the two lowest quintiles contain 8 percent of the households with liquidity in the model and 33 percent in the survey. The probabilities of the model are stored in `results/results_survey.json` under `cells`, those of the survey in `exercises/survey/outputs/ces_cells.csv`.
+
 The comparison is computed by `make results/results_survey.json` from the tables `survey_microdata.csv` and `survey_labour.csv` described in Section 9, on the eleven countries, from wave 31 and without wave 40, in which the probabilities assigned to the intervals of income growth are at odds with the point forecasts of the same respondents.
 
 ## 8. Limits

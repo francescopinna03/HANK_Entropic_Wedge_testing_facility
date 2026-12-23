@@ -53,7 +53,7 @@ In the folder `outputs`.
 | `ces_summary.txt`, `ces_cells.csv`, `ces_contrasts.csv`, `ces_files.csv` | Stated probability of a fall and of a rise of income of at least 8% by cell, Spain and other countries. Waves from 4 to 81 without wave 40 |
 | `aggregates_es.csv` | Monthly Spanish series: unemployment rate, harmonised index of consumer prices, quarterly compensation of employees |
 
-The JSON files store every number of the runs. Those of the opening and of the check on dependence are inputs of the later scripts, which stop if they do not recover them.
+The JSON files store every number of the runs. Those of the opening and of the check on dependence are inputs of the later scripts, which stop if they do not recover them. The probabilities of the reference model that correspond to the stated probabilities of the ECB survey, by liquidity and by quintile of income, are in Section 7 of the main README.
 
 ### Terms used in the text files
 

@@ -109,6 +109,15 @@ if '--survey' in sys.argv:
                                 entropy=D, quadratic=float(0.5 * w @ (1.0 - np.diag(PI0)) * (risk ** 2 + mean ** 2)), household_years=years(D))
         print('%-28s | share in the survey %.3f | fall and rise of %d percent or more over a year: reference %.1f %.1f, stated %.1f %.1f | to coincide: all changes of state times %.2f, rises times %.2f, falls times %.2f | relative entropy %.4f per household and quarter (quadratic %.4f) | %.0f household-years'
               % (NAMES[g], res['groups'][g]['share'], round(100 * EDGE), *res['groups'][g]['reference'], *stated, 1.0 + risk, 1.0 + mean, 1.0 - mean, D, res['groups'][g]['quadratic'], years(D)))
+    quintile = np.array([q[0] for q in income_groups(ss)])
+    bands = [('q%d' % (j + 1), quintile[j]) for j in range(5)] + [('low', quintile[:2].sum(0)), ('high', quintile[2:].sum(0))]
+    res['cells'] = {}
+    for g, mask in zip(['without', 'with'], masks):
+        for name, band in bands:
+            w = end[mask].sum(0) * band
+            res['cells'][g + '_' + name] = dict(share=float(w.sum()), reference=tails(PI0, w / w.sum()).tolist())
+    print('fall and rise of %d percent or more over a year in the reference, by liquidity and by quintile of earnings, with the two lowest and the three highest quintiles | %s'
+          % (round(100 * EDGE), ' | '.join('%s %.1f %.1f' % (k, *v['reference']) for k, v in res['cells'].items())))
     paths = np.array(list(product(range(NZ), repeat=4)))
     income = Y[paths].sum(1)
     past = states['all'][paths[:, 0]] * PI0[paths[:, 0], paths[:, 1]] * PI0[paths[:, 1], paths[:, 2]] * PI0[paths[:, 2], paths[:, 3]]
